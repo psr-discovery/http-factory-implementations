@@ -77,12 +77,6 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
         ));
 
         self::$candidates->add(CandidateEntity::create(
-            package: 'zendframework/zend-diactoros',
-            version: '^2.0',
-            builder: static fn (string $class = '\Zend\Diactoros\ResponseFactory'): object => new $class(),
-        ));
-
-        self::$candidates->add(CandidateEntity::create(
             package: 'laminas/laminas-diactoros',
             version: '^2.0',
             builder: static fn (string $class = '\Laminas\Diactoros\ResponseFactory'): object => new $class(),

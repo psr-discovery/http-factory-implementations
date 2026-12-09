@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 -   Removed the `nyholm/psr7` `^0.2.2` candidate. It was always overwritten by the `^1.0` entry for the same package, and that release cannot be installed on PHP 8.2.
 -   Each registry's `singleton()` and the matching `Discover` method called with `singleton: true` now return the same instance. Each used to keep its own.
 -   `add()`, `prefer()` and `set()` no longer clear an instance set with `use()`. It stays in use until `use(null)`.
+-   Removed `zendframework/zend-diactoros`. It is abandoned in favour of `laminas/laminas-diactoros`, and no release of it can be installed on PHP 8.2, which this package requires.
 
 ### Fixed
 

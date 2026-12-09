@@ -77,12 +77,6 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
         ));
 
         self::$candidates->add(CandidateEntity::create(
-            package: 'zendframework/zend-diactoros',
-            version: '^2.0',
-            builder: static fn (string $class = '\Zend\Diactoros\StreamFactory'): object => new $class(),
-        ));
-
-        self::$candidates->add(CandidateEntity::create(
             package: 'laminas/laminas-diactoros',
             version: '^2.0',
             builder: static fn (string $class = '\Laminas\Diactoros\StreamFactory'): object => new $class(),

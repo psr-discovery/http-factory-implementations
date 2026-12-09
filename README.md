@@ -35,7 +35,6 @@ The following `psr/http-factory-implementation` implementations are discovered a
 -   [slim/psr7](https://github.com/slimphp/Slim-Psr7) ^1.0
 -   [tuupola/http-factory](https://github.com/tuupola/http-factory) ^1.0.2
 -   [typo3/cms-core](https://github.com/TYPO3-CMS/core) ^10.1 | ^11.0 | ^12.0
--   [zendframework/zend-diactoros](https://github.com/zendframework/zend-diactoros) ^2.0
 
 The following mock implementations are also available:
 

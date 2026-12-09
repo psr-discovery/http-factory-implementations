@@ -71,12 +71,6 @@ final class UriFactories extends Implementation implements UriFactoriesContract
         ));
 
         self::$candidates->add(CandidateEntity::create(
-            package: 'zendframework/zend-diactoros',
-            version: '^2.0',
-            builder: static fn (string $class = '\Zend\Diactoros\UriFactory'): object => new $class(),
-        ));
-
-        self::$candidates->add(CandidateEntity::create(
             package: 'laminas/laminas-diactoros',
             version: '^2.0',
             builder: static fn (string $class = '\Laminas\Diactoros\UriFactory'): object => new $class(),

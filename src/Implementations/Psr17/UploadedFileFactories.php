@@ -71,12 +71,6 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
         ));
 
         self::$candidates->add(CandidateEntity::create(
-            package: 'zendframework/zend-diactoros',
-            version: '^2.0',
-            builder: static fn (string $class = '\Zend\Diactoros\UploadedFileFactory'): object => new $class(),
-        ));
-
-        self::$candidates->add(CandidateEntity::create(
             package: 'laminas/laminas-diactoros',
             version: '^2.0',
             builder: static fn (string $class = '\Laminas\Diactoros\UploadedFileFactory'): object => new $class(),

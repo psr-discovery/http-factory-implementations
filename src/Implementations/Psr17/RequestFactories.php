@@ -77,12 +77,6 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
         ));
 
         self::$candidates->add(CandidateEntity::create(
-            package: 'zendframework/zend-diactoros',
-            version: '^2.0',
-            builder: static fn (string $class = '\Zend\Diactoros\RequestFactory'): object => new $class(),
-        ));
-
-        self::$candidates->add(CandidateEntity::create(
             package: 'laminas/laminas-diactoros',
             version: '^2.0',
             builder: static fn (string $class = '\Laminas\Diactoros\RequestFactory'): object => new $class(),
