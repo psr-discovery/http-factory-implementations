@@ -50,9 +50,9 @@ This package requires `psr-discovery/discovery` `^1.3`: `Discover` gained the up
 Registry API (shown for `RequestFactories`):
 
 - `candidates()` lazily builds the ordered `CandidatesCollection` of implementations that can be constructed with no configuration. Order is priority: the first installed match wins. Mock libraries come first on purpose (`UploadedFileFactories` and `UriFactories` have none, because `psr-mock/http-factory-implementation` ships only request, response and stream factories).
-- `allCandidates()` is `candidates()` plus implementations that are recognised but need configuration to construct (their builder is `static fn () => null`). None of the five adds anything beyond `candidates()`. It copies `candidates()` on first call, so later `add()` calls do not reach it.
+- `allCandidates()` is `candidates()` plus implementations that are recognised but need configuration to construct (their builder is `static fn () => null`). None of the five adds anything beyond `candidates()`. `Discover` keeps the collection object it is first given, so `add()`, `prefer()` and `set()` rebuild that object in place through `refreshExtendedCandidates()`.
 - `discover()`, `singleton()` and `discoveries()` delegate to `Discover::httpRequestFactory()` and `Discover::httpRequestFactories()` in the core, unless `use()` supplied an instance.
-- `add()`, `prefer()` and `set()` change the candidates collection, then call `use(null)` to drop the cached instance.
+- `add()`, `prefer()` and `set()` change the candidates collection, rebuild the `allCandidates()` list, then call `use(null)` to drop the cached instance.
 - `use(?RequestFactoryInterface $instance)` pins an instance and `using()` returns it. `Discover::httpRequestFactory()` asks `using()` before it looks at any candidate, so the pinned instance is returned there too, with or without `singleton: true`. `use(null)` returns to discovery.
 
 What the core does with this class, and what follows from it:
@@ -60,7 +60,7 @@ What the core does with this class, and what follows from it:
 - `Discover` finds the registry through the hard-coded string `'\PsrDiscovery\Implementations\Psr17\RequestFactories'` and calls `using()`, `candidates()` and `allCandidates()` on it. Renaming the class, its namespace or those methods makes discovery throw `SupportPackageNotFoundException` until `discovery` is changed and released too.
 - A candidate matches when `Composer\InstalledVersions::satisfies()` accepts its package name and constraint. The implementation class itself is never checked, and builders name it as a string default (`string $class = '\Vendor\Client'`) so nothing needs it installed. No test or analyser will catch a wrong class name or constructor argument in a builder: verify them against the upstream package.
 - `CandidatesCollection` is keyed by package name. Adding a second entry for the same package replaces the first, so two version ranges of one package cannot map to different classes.
-- `Discover` remembers the first matched candidate per interface for the rest of the process. `prefer()`, `add()` and `set()` only influence `Discover::httpRequestFactory()` when called before its first use.
+- `Discover` remembers the matched candidate per interface until the candidate list changes. A `prefer()`, `add()` or `set()` made after a discovery takes effect on the next `Discover::httpRequestFactory()` call and replaces its singleton.
 - `Discover` also keeps the collection object it first received. A test that resets only the registry's private statics changes what `RequestFactories::candidates()` returns but not what `Discover` iterates, and tests run in random order. That is why `beforeEach` here resets `Discover`'s statics too.
 - The sibling `http-client-implementations` package calls `Discover::httpResponseFactory()`, `httpStreamFactory()`, `httpRequestFactory()` and `httpUriFactory()` from inside its client builders, so these registries are a runtime dependency of PSR-18 discovery.
 
@@ -68,7 +68,7 @@ What the core does with this class, and what follows from it:
 
 This is what nearly every change to this repo is.
 
-1. Add or edit a `CandidateEntity::create(package:, version:, builder:)` call in `candidates()` (constructible with no configuration) or `allCandidates()` (needs configuration, builder returns null). Position sets priority. Constraints are written `'^5.0 | ^6.0 | ^7.0'`.
+1. Add or edit a `CandidateEntity::create(package:, version:, builder:)` call in `candidates()` (constructible with no configuration) or `refreshExtendedCandidates()` (needs configuration, builder returns null; these are what `allCandidates()` adds to `candidates()`). Position sets priority. Constraints are written `'^5.0 | ^6.0 | ^7.0'`.
 2. Builders follow `static fn (string $class = '\Vendor\Class'): object => new $class()`, passing constructor dependencies as named arguments when needed.
 3. Update the "Implementations" lists in `README.md` and add a `CHANGELOG.md` entry.
 4. Repeat the edit in all five registry files, using that package's request, response, stream, uploaded-file and URI factory class in each.
