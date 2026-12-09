@@ -56,3 +56,17 @@ it('keeps the default candidates when add() is the first call', function (string
     expect($packages)->toContain('vendor/custom');
     expect($packages)->toContain('guzzlehttp/psr7');
 })->with('registries');
+
+it('reports the instance passed to use() through using()', function (string $registry, string $interface): void {
+    $instance = mock($interface);
+    $registry::use($instance);
+
+    expect($registry::using())->toBe($instance);
+})->with('registries');
+
+it('makes Discover return the instance passed to use()', function (string $registry, string $interface, string $method): void {
+    $instance = mock($interface);
+    $registry::use($instance);
+
+    expect(Discover::{$method}())->toBe($instance);
+})->with('registries');

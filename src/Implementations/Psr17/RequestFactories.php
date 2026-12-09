@@ -172,4 +172,9 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
         self::$singleton = $instance;
         self::$using = $instance;
     }
+
+    public static function using(): ?RequestFactoryInterface
+    {
+        return self::$using;
+    }
 }

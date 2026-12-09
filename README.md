@@ -138,21 +138,23 @@ Note that assigning a preferred implementation will give it priority over the de
 
 ## Using a Specific Implementation
 
-If you wish to force a specific implementation and ignore the rest of the discovery candidates, you can `use()` its package name:
+If you wish to skip discovery and supply the implementation yourself, pass an instance to `use()`:
 
 ```php
 use PsrDiscovery\Discover;
 use PsrDiscovery\Implementations\Psr17\ResponseFactories;
 
-// Only discover a specific implementation of PSR-17.
-ResponseFactories::use('nyholm/psr7');
+// Use this instance instead of discovering one.
+ResponseFactories::use(new \Nyholm\Psr7\Factory\Psr17Factory());
 
-// Return an instance of Nyholm\Psr7\Factory\Psr17Factory,
-// or null if it is not available.
+// Returns the instance passed to use().
 $factory = Discover::httpResponseFactory();
+
+// Pass null to return to normal discovery.
+ResponseFactories::use(null);
 ```
 
-In this case, this will cause the `httpResponseFactory()` method to return the preferred implementation if it is available, otherwise, it will return `null`. The same applies to `httpRequestFactory()` and `httpStreamFactory()` when their relevant classes are configured similarly.
+The `httpResponseFactory()` method returns that same instance on every call, with or without `singleton: true`, until you pass `null` to `use()`. `ResponseFactories::using()` returns the instance currently in use, or `null`. The same applies to `RequestFactories`, `StreamFactories`, `UploadedFileFactories` and `UriFactories` with their own discovery methods.
 
 ---
 

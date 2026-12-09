@@ -172,4 +172,9 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
         self::$singleton = $instance;
         self::$using = $instance;
     }
+
+    public static function using(): ?StreamFactoryInterface
+    {
+        return self::$using;
+    }
 }

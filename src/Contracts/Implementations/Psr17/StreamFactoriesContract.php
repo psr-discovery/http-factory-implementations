@@ -24,4 +24,9 @@ interface StreamFactoriesContract extends FactoriesContract
      * @param ?StreamFactoryInterface $instance
      */
     public static function use(?StreamFactoryInterface $instance): void;
+
+    /**
+     * Return the instance set with use(), or null when none is set.
+     */
+    public static function using(): ?StreamFactoryInterface;
 }

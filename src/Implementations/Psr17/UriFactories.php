@@ -166,4 +166,9 @@ final class UriFactories extends Implementation implements UriFactoriesContract
         self::$singleton = $instance;
         self::$using = $instance;
     }
+
+    public static function using(): ?UriFactoryInterface
+    {
+        return self::$using;
+    }
 }

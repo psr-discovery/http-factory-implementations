@@ -24,4 +24,9 @@ interface UriFactoriesContract extends FactoriesContract
      * @param ?UriFactoryInterface $instance
      */
     public static function use(?UriFactoryInterface $instance): void;
+
+    /**
+     * Return the instance set with use(), or null when none is set.
+     */
+    public static function using(): ?UriFactoryInterface;
 }

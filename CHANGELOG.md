@@ -6,9 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+-   Every registry gains `using()`, which returns the instance set with `use()`. The matching `Discover` method (`Discover::httpRequestFactory()` and so on) now returns that instance instead of ignoring it.
+
+### Changed
+
+-   Require `psr-discovery/discovery` `^1.3`, which is what makes `Discover` honour `use()`.
+
 ### Fixed
 
 -   `prefer()` and `add()` no longer discard the default candidates when they are the first call made to a registry.
+-   The README's "Using a Specific Implementation" example passed a package name to `use()`, which accepts an instance.
 
 ## [1.2.0] - 2024-12-05
 

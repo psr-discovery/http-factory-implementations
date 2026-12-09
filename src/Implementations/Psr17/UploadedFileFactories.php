@@ -166,4 +166,9 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
         self::$singleton = $instance;
         self::$using = $instance;
     }
+
+    public static function using(): ?UploadedFileFactoryInterface
+    {
+        return self::$using;
+    }
 }

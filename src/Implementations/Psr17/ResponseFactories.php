@@ -172,4 +172,9 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
         self::$singleton = $instance;
         self::$using = $instance;
     }
+
+    public static function using(): ?ResponseFactoryInterface
+    {
+        return self::$using;
+    }
 }

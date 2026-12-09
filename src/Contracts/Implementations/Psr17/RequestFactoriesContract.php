@@ -24,4 +24,9 @@ interface RequestFactoriesContract extends FactoriesContract
      * @param ?RequestFactoryInterface $instance
      */
     public static function use(?RequestFactoryInterface $instance): void;
+
+    /**
+     * Return the instance set with use(), or null when none is set.
+     */
+    public static function using(): ?RequestFactoryInterface;
 }
