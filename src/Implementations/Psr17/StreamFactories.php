@@ -23,7 +23,6 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
     public static function add(CandidateEntity $candidate): void
     {
-        self::$candidates ??= CandidatesCollection::create();
         parent::add($candidate);
         self::use(null);
     }
@@ -148,7 +147,6 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
     public static function prefer(string $package): void
     {
-        self::$candidates ??= CandidatesCollection::create();
         parent::prefer($package);
         self::use(null);
     }
