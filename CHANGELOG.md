@@ -8,7 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
--   `RequestFactories` and `StreamFactories` now discover [`art4/requests-psr18-adapter`](https://github.com/Art4/WP-Requests-PSR18-Adapter) `^1.3`. Its stream factory creates streams from strings only: `createStreamFromFile()` and `createStreamFromResource()` throw. — [\@GautamMKGarg](https://github.com/GautamMKGarg) ([\#6](https://github.com/psr-discovery/http-factory-implementations/pull/6))
+-   `RequestFactories` and `StreamFactories` now discover [`art4/requests-psr18-adapter`](https://github.com/Art4/WP-Requests-PSR18-Adapter) `^1.3` — [\@GautamMKGarg](https://github.com/GautamMKGarg) ([\#6](https://github.com/psr-discovery/http-factory-implementations/pull/6))
+-   The stream factory discovered for `art4/requests-psr18-adapter` also creates streams from files and resources. The package does not implement `createStreamFromFile()` and `createStreamFromResource()` itself, so `StreamFactories` wraps it.
+
+### Changed
+
+-   Require `psr/http-message` `^1.1 || ^2.0`. This package now implements its `StreamInterface`.
 
 ## [1.3.0] - 2026-12-08
 

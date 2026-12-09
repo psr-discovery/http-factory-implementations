@@ -26,7 +26,7 @@ Successful discovery requires the presence of a compatible implementation in the
 
 The following `psr/http-factory-implementation` implementations are discovered and instantiated automatically:
 
--   [art4/requests-psr18-adapter](https://github.com/Art4/WP-Requests-PSR18-Adapter) ^1.3 (request and stream factories; streams from strings only)
+-   [art4/requests-psr18-adapter](https://github.com/Art4/WP-Requests-PSR18-Adapter) ^1.3 (request and stream factories)
 -   [guzzlehttp/psr7](https://github.com/guzzle/psr7) ^2.0 | ^3.0
 -   [http-interop/http-factory-guzzle](https://github.com/http-interop/http-factory-guzzle) ^0.2 | ^1.0
 -   [httpsoft/http-message](https://github.com/httpsoft/http-message) ^1.0.4
