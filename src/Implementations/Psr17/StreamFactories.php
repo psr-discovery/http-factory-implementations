@@ -6,6 +6,7 @@ namespace PsrDiscovery\Implementations\Psr17;
 
 use Override;
 use Psr\Http\Message\StreamFactoryInterface;
+use PsrDiscovery\Adapters\Psr17\ResourceStreamFactory;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\Implementations\Psr17\StreamFactoriesContract;
 use PsrDiscovery\Discover;
@@ -114,6 +115,12 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
             package: 'httpsoft/http-message',
             version: '^1.0.4',
             builder: static fn (string $class = '\HttpSoft\Message\StreamFactory'): object => new $class(),
+        ));
+
+        self::$candidates->add(CandidateEntity::create(
+            package: 'art4/requests-psr18-adapter',
+            version: '^1.3',
+            builder: static fn (StreamFactoryInterface $factory = new \Art4\Requests\Psr\HttpClient()): object => new ResourceStreamFactory($factory),
         ));
 
         return self::$candidates;
