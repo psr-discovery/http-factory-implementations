@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrDiscovery\Implementations\Psr17;
 
+use Override;
 use Psr\Http\Message\ResponseFactoryInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\Implementations\Psr17\ResponseFactoriesContract;
@@ -19,6 +20,7 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
 
     private static ?ResponseFactoryInterface $using = null;
 
+    #[Override]
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
@@ -28,6 +30,7 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function allCandidates(): CandidatesCollection
     {
         if (self::$extendedCandidates instanceof CandidatesCollection) {
@@ -44,6 +47,7 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function candidates(): CandidatesCollection
     {
         if (self::$candidates instanceof CandidatesCollection) {
@@ -118,6 +122,7 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function discover(): ?ResponseFactoryInterface
     {
         if (self::$using instanceof ResponseFactoryInterface) {
@@ -127,17 +132,20 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
         return Discover::httpResponseFactory();
     }
 
+    #[Override]
     public static function discoveries(): array
     {
         return Discover::httpResponseFactories();
     }
 
+    #[Override]
     public static function prefer(string $package): void
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
     }
 
+    #[Override]
     public static function set(CandidatesCollection $candidates): void
     {
         self::$candidates ??= CandidatesCollection::create();
@@ -148,6 +156,7 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function singleton(): ?ResponseFactoryInterface
     {
         if (self::$using instanceof ResponseFactoryInterface) {
@@ -157,11 +166,13 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
         return Discover::httpResponseFactory(singleton: true);
     }
 
+    #[Override]
     public static function use(?ResponseFactoryInterface $instance): void
     {
         self::$using = $instance;
     }
 
+    #[Override]
     public static function using(): ?ResponseFactoryInterface
     {
         return self::$using;

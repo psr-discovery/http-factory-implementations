@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrDiscovery\Implementations\Psr17;
 
+use Override;
 use Psr\Http\Message\UploadedFileFactoryInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\Implementations\Psr17\UploadedFileFactoriesContract;
@@ -19,6 +20,7 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
 
     private static ?UploadedFileFactoryInterface $using = null;
 
+    #[Override]
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
@@ -28,6 +30,7 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function allCandidates(): CandidatesCollection
     {
         if (self::$extendedCandidates instanceof CandidatesCollection) {
@@ -44,6 +47,7 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function candidates(): CandidatesCollection
     {
         if (self::$candidates instanceof CandidatesCollection) {
@@ -112,6 +116,7 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function discover(): ?UploadedFileFactoryInterface
     {
         if (self::$using instanceof UploadedFileFactoryInterface) {
@@ -121,17 +126,20 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
         return Discover::httpUploadedFileFactory();
     }
 
+    #[Override]
     public static function discoveries(): array
     {
         return Discover::httpUploadedFileFactories();
     }
 
+    #[Override]
     public static function prefer(string $package): void
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
     }
 
+    #[Override]
     public static function set(CandidatesCollection $candidates): void
     {
         self::$candidates ??= CandidatesCollection::create();
@@ -142,6 +150,7 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function singleton(): ?UploadedFileFactoryInterface
     {
         if (self::$using instanceof UploadedFileFactoryInterface) {
@@ -151,11 +160,13 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
         return Discover::httpUploadedFileFactory(singleton: true);
     }
 
+    #[Override]
     public static function use(?UploadedFileFactoryInterface $instance): void
     {
         self::$using = $instance;
     }
 
+    #[Override]
     public static function using(): ?UploadedFileFactoryInterface
     {
         return self::$using;

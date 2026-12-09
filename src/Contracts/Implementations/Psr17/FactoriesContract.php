@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrDiscovery\Contracts\Implementations\Psr17;
 
+use Override;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\Implementations\ImplementationContract;
 use PsrDiscovery\Entities\CandidateEntity;
@@ -15,6 +16,7 @@ interface FactoriesContract extends ImplementationContract
      *
      * @param CandidateEntity $candidate The candidate to add.
      */
+    #[Override]
     public static function add(CandidateEntity $candidate): void;
 
     /**
@@ -39,6 +41,7 @@ interface FactoriesContract extends ImplementationContract
      *
      * @param string $package The package to prefer.
      */
+    #[Override]
     public static function prefer(string $package): void;
 
     /**
@@ -46,5 +49,6 @@ interface FactoriesContract extends ImplementationContract
      *
      * @param CandidatesCollection $candidates The new candidates collection.
      */
+    #[Override]
     public static function set(CandidatesCollection $candidates): void;
 }

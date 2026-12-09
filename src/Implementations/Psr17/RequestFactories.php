@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrDiscovery\Implementations\Psr17;
 
+use Override;
 use Psr\Http\Message\RequestFactoryInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\Implementations\Psr17\RequestFactoriesContract;
@@ -19,6 +20,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
 
     private static ?RequestFactoryInterface $using = null;
 
+    #[Override]
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
@@ -28,6 +30,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function allCandidates(): CandidatesCollection
     {
         if (self::$extendedCandidates instanceof CandidatesCollection) {
@@ -44,6 +47,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function candidates(): CandidatesCollection
     {
         if (self::$candidates instanceof CandidatesCollection) {
@@ -118,6 +122,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function discover(): ?RequestFactoryInterface
     {
         if (self::$using instanceof RequestFactoryInterface) {
@@ -127,17 +132,20 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
         return Discover::httpRequestFactory();
     }
 
+    #[Override]
     public static function discoveries(): array
     {
         return Discover::httpRequestFactories();
     }
 
+    #[Override]
     public static function prefer(string $package): void
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
     }
 
+    #[Override]
     public static function set(CandidatesCollection $candidates): void
     {
         self::$candidates ??= CandidatesCollection::create();
@@ -148,6 +156,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function singleton(): ?RequestFactoryInterface
     {
         if (self::$using instanceof RequestFactoryInterface) {
@@ -157,11 +166,13 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
         return Discover::httpRequestFactory(singleton: true);
     }
 
+    #[Override]
     public static function use(?RequestFactoryInterface $instance): void
     {
         self::$using = $instance;
     }
 
+    #[Override]
     public static function using(): ?RequestFactoryInterface
     {
         return self::$using;

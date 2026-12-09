@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrDiscovery\Implementations\Psr17;
 
+use Override;
 use Psr\Http\Message\StreamFactoryInterface;
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Contracts\Implementations\Psr17\StreamFactoriesContract;
@@ -19,6 +20,7 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
     private static ?StreamFactoryInterface $using = null;
 
+    #[Override]
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
@@ -28,6 +30,7 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function allCandidates(): CandidatesCollection
     {
         if (self::$extendedCandidates instanceof CandidatesCollection) {
@@ -44,6 +47,7 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
     /**
      * @psalm-suppress MixedInferredReturnType,MixedReturnStatement
      */
+    #[Override]
     public static function candidates(): CandidatesCollection
     {
         if (self::$candidates instanceof CandidatesCollection) {
@@ -118,6 +122,7 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function discover(): ?StreamFactoryInterface
     {
         if (self::$using instanceof StreamFactoryInterface) {
@@ -127,17 +132,20 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
         return Discover::httpStreamFactory();
     }
 
+    #[Override]
     public static function discoveries(): array
     {
         return Discover::httpStreamFactories();
     }
 
+    #[Override]
     public static function prefer(string $package): void
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
     }
 
+    #[Override]
     public static function set(CandidatesCollection $candidates): void
     {
         self::$candidates ??= CandidatesCollection::create();
@@ -148,6 +156,7 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
     /**
      * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
      */
+    #[Override]
     public static function singleton(): ?StreamFactoryInterface
     {
         if (self::$using instanceof StreamFactoryInterface) {
@@ -157,11 +166,13 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
         return Discover::httpStreamFactory(singleton: true);
     }
 
+    #[Override]
     public static function use(?StreamFactoryInterface $instance): void
     {
         self::$using = $instance;
     }
 
+    #[Override]
     public static function using(): ?StreamFactoryInterface
     {
         return self::$using;
