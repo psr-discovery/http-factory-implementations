@@ -15,6 +15,8 @@ use PsrDiscovery\Implementations\Psr17\StreamFactories;
 use PsrDiscovery\Implementations\Psr17\UploadedFileFactories;
 use PsrDiscovery\Implementations\Psr17\UriFactories;
 
+require_once __DIR__ . '/../../../Fixtures/typo3.php';
+
 beforeEach(function (): void {
     foreach ([RequestFactories::class, ResponseFactories::class, StreamFactories::class, UploadedFileFactories::class, UriFactories::class] as $registry) {
         $reflection = new ReflectionClass($registry);
@@ -70,3 +72,10 @@ it('makes Discover return the instance passed to use()', function (string $regis
 
     expect(Discover::{$method}())->toBe($instance);
 })->with('registries');
+
+it('builds the TYPO3 factory for its own interface', function (string $registry, string $interface): void {
+    expect($registry::candidates()->get('typo3/core')->build())->toBeInstanceOf($interface);
+})->with([
+    'UploadedFileFactories' => [UploadedFileFactories::class, UploadedFileFactoryInterface::class],
+    'UriFactories' => [UriFactories::class, UriFactoryInterface::class],
+]);
