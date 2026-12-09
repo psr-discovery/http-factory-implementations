@@ -1,4 +1,4 @@
-**Lightweight library that discovers available [PSR-17 HTTP Factory](https://www.php-fig.org/psr/psr-17/) implementations by searching for a list of well-known classes that implement the relevant interface, and returns an instance of the first one that is found.**
+**Lightweight library that discovers available [PSR-17 HTTP Factory](https://www.php-fig.org/psr/psr-17/) implementations by searching for a list of well-known packages that implement the relevant interface, and returns an instance of the first one that is found.**
 
 This package is part of the [PSR Discovery](https://github.com/psr-discovery) utility suite, which also supports [PSR-18 HTTP Clients](https://github.com/psr-discovery/http-client-implementations), [PSR-14 Event Dispatchers](https://github.com/psr-discovery/event-dispatcher-implementations), [PSR-11 Containers](https://github.com/psr-discovery/container-implementations), [PSR-6 Caches](https://github.com/psr-discovery/cache-implementations) and [PSR-3 Logs](https://github.com/psr-discovery/log-implementations).
 
@@ -9,7 +9,6 @@ This is largely intended for inclusion in libraries like SDKs that wish to suppo
 -   [Installation](#installation)
 -   [Usage](#usage)
 -   [Handling Failures](#handling-failures)
--   [Exceptions](#exceptions)
 -   [Singletons](#singletons)
 -   [Mocking Priority](#mocking-priority)
 -   [Preferring an Implementation](#preferring-an-implementation)
@@ -39,14 +38,14 @@ The following `psr/http-factory-implementation` implementations are discovered a
 
 The following mock implementations are also available:
 
--   [psr-mock/http-factory-implementation](https://github.com/psr-mock/http-factory-implementation) ^1.0
+-   [psr-mock/http-factory-implementation](https://github.com/psr-mock/http-factory-implementation) ^1.0 (request, response and stream factories)
 
 If [a particular implementation](https://packagist.org/providers/psr/http-factory-implementation) is missing that you'd like to see, please open a pull request adding support.
 
 ## Installation
 
 ```bash
-composer require --dev psr-discovery/http-factory-implementations
+composer require psr-discovery/http-factory-implementations
 ```
 
 ## Usage
@@ -75,7 +74,7 @@ $request = $requestFactory->createRequest('GET', 'https://example.com');
 
 ## Handling Failures
 
-If the library is unable to discover a suitable PSR-17 implementation, the `Discover::httpRequestFactory()`, `Discover::httpResponseFactory()` or `Discover::httpStreamFactory()` discovery methods will simply return `null`. This allows you to handle the failure gracefully, for example by falling back to a default implementation.
+If the library is unable to discover a suitable PSR-17 implementation, the relevant discovery method, such as `Discover::httpRequestFactory()`, will simply return `null`. This allows you to handle the failure gracefully, for example by falling back to a default implementation.
 
 Example:
 
@@ -93,7 +92,7 @@ if ($requestFactory === null) {
 
 ## Singletons
 
-By default, the `Discover::httpRequestFactory()`, `Discover::httpResponseFactory()` or `Discover::httpStreamFactory()` methods will always return a new instance of the discovered implementation. If you wish to use a singleton instance instead, simply pass `true` to the `$singleton` parameter of the discovery method.
+By default, the five discovery methods, such as `Discover::httpRequestFactory()`, will always return a new instance of the discovered implementation. If you wish to use a singleton instance instead, simply pass `true` to the `$singleton` parameter of the discovery method.
 
 Example:
 
@@ -123,7 +122,7 @@ If you wish to prefer a specific implementation over others, you can `prefer()` 
 use PsrDiscovery\Discover;
 use PsrDiscovery\Implementations\Psr17\RequestFactories;
 
-// Prefer the a specific implementation of PSR-17 over others.
+// Prefer a specific implementation of PSR-17 over others.
 RequestFactories::prefer('nyholm/psr7');
 
 // Return an instance of Nyholm\Psr7\Factory\Psr17Factory,
@@ -132,7 +131,7 @@ RequestFactories::prefer('nyholm/psr7');
 $factory = Discover::httpRequestFactory();
 ```
 
-In this case, this will cause the `httpRequestFactory()` method to return the preferred implementation if it is available, otherwise, it will fall back to the default behavior. The same applies to `httpResponseFactory()` and `httpStreamFactory()` when their relevant classes are configured similarly.
+In this case, this will cause the `httpRequestFactory()` method to return the preferred implementation if it is available, otherwise, it will fall back to the default behavior. The same applies to `httpResponseFactory()`, `httpStreamFactory()`, `httpUploadedFileFactory()` and `httpUriFactory()` when their relevant classes are configured similarly.
 
 Note that assigning a preferred implementation will give it priority over the default preference of mocking libraries.
 
