@@ -129,7 +129,7 @@ dataset('installed implementations', [
     'httpsoft/http-message',
 ]);
 
-it('lists its candidates in priority order', function (string $registry, bool $hasMock): void {
+it('lists its candidates in priority order', function (string $registry, bool $hasMock, bool $hasRequestsAdapter): void {
     $packages = [
         'guzzlehttp/psr7',
         'nyholm/psr7',
@@ -142,13 +142,17 @@ it('lists its candidates in priority order', function (string $registry, bool $h
         'httpsoft/http-message',
     ];
 
-    expect(array_keys($registry::candidates()->all()))->toBe($hasMock ? ['psr-mock/http-factory-implementation', ...$packages] : $packages);
+    expect(array_keys($registry::candidates()->all()))->toBe([
+        ...($hasMock ? ['psr-mock/http-factory-implementation'] : []),
+        ...$packages,
+        ...($hasRequestsAdapter ? ['art4/requests-psr18-adapter'] : []),
+    ]);
 })->with([
-    'RequestFactories' => [RequestFactories::class, true],
-    'ResponseFactories' => [ResponseFactories::class, true],
-    'StreamFactories' => [StreamFactories::class, true],
-    'UploadedFileFactories' => [UploadedFileFactories::class, false],
-    'UriFactories' => [UriFactories::class, false],
+    'RequestFactories' => [RequestFactories::class, true, true],
+    'ResponseFactories' => [ResponseFactories::class, true, false],
+    'StreamFactories' => [StreamFactories::class, true, true],
+    'UploadedFileFactories' => [UploadedFileFactories::class, false, false],
+    'UriFactories' => [UriFactories::class, false, false],
 ]);
 
 it('adds no candidates that need configuration in allCandidates()', function (string $registry): void {
@@ -174,6 +178,21 @@ it('discovers and builds each implementation installed for development', functio
     expect($built)->toBeInstanceOf($interface)
         ->and(Discover::{$method}())->toBeInstanceOf($built::class);
 })->with('registries')->with('installed implementations');
+
+it('discovers and builds art4/requests-psr18-adapter in the two registries that offer it', function (string $registry, string $interface, string $method): void {
+    $candidate = $registry::candidates()->get('art4/requests-psr18-adapter');
+
+    expect($candidate)->toBeInstanceOf(CandidateEntity::class);
+
+    $built = $candidate->build();
+    $registry::prefer('art4/requests-psr18-adapter');
+
+    expect($built)->toBeInstanceOf($interface)
+        ->and(Discover::{$method}())->toBeInstanceOf($built::class);
+})->with([
+    'RequestFactories' => [RequestFactories::class, RequestFactoryInterface::class, 'httpRequestFactory'],
+    'StreamFactories' => [StreamFactories::class, StreamFactoryInterface::class, 'httpStreamFactory'],
+]);
 
 it('offers the TYPO3 request factory only where it needs no constructor argument', function (): void {
     $version = RequestFactories::candidates()->get('typo3/cms-core')?->getVersion() ?? '';
