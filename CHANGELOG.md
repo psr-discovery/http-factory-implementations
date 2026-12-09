@@ -21,8 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 -   `prefer()` and `add()` no longer discard the default candidates when they are the first call made to a registry.
 -   The README's "Using a Specific Implementation" example passed a package name to `use()`, which accepts an instance.
--   For `typo3/core`, `UriFactories` and `UploadedFileFactories` built `TYPO3\CMS\Core\Http\StreamFactory`. They now build `UriFactory` and `UploadedFileFactory`.
+-   For TYPO3, `UriFactories` and `UploadedFileFactories` built `TYPO3\CMS\Core\Http\StreamFactory`. They now build `UriFactory` and `UploadedFileFactory`.
 -   `allCandidates()` and the plural `Discover` methods (`Discover::httpRequestFactories()` and so on) now reflect `add()`, `prefer()` and `set()` calls made after the list was first read.
+-   The TYPO3 candidate was named `typo3/core`, which is not a package, so TYPO3 was never discovered. It is now `typo3/cms-core`.
 
 ## [1.2.0] - 2024-12-05
 

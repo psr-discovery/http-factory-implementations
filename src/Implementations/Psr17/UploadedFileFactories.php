@@ -89,7 +89,7 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
         ));
 
         self::$candidates->add(CandidateEntity::create(
-            package: 'typo3/core',
+            package: 'typo3/cms-core',
             version: '^10.1 | ^11.0 | ^12.0',
             builder: static fn (string $class = '\TYPO3\CMS\Core\Http\UploadedFileFactory'): object => new $class(),
         ));

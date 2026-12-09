@@ -75,11 +75,8 @@ it('makes Discover return the instance passed to use()', function (string $regis
 })->with('registries');
 
 it('builds the TYPO3 factory for its own interface', function (string $registry, string $interface): void {
-    expect($registry::candidates()->get('typo3/core')->build())->toBeInstanceOf($interface);
-})->with([
-    'UploadedFileFactories' => [UploadedFileFactories::class, UploadedFileFactoryInterface::class],
-    'UriFactories' => [UriFactories::class, UriFactoryInterface::class],
-]);
+    expect($registry::candidates()->get('typo3/cms-core')?->build())->toBeInstanceOf($interface);
+})->with('registries');
 
 it('adds to the list allCandidates() already returned', function (string $registry): void {
     $all = $registry::allCandidates();
