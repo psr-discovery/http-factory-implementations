@@ -20,8 +20,6 @@ interface StreamFactoriesContract extends FactoriesContract
 
     /**
      * Use a specific implementation instance.
-     *
-     * @param ?StreamFactoryInterface $instance
      */
     public static function use(?StreamFactoryInterface $instance): void;
 

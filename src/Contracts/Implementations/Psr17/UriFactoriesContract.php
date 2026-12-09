@@ -20,8 +20,6 @@ interface UriFactoriesContract extends FactoriesContract
 
     /**
      * Use a specific implementation instance.
-     *
-     * @param ?UriFactoryInterface $instance
      */
     public static function use(?UriFactoryInterface $instance): void;
 

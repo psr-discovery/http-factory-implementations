@@ -20,8 +20,6 @@ interface RequestFactoriesContract extends FactoriesContract
 
     /**
      * Use a specific implementation instance.
-     *
-     * @param ?RequestFactoryInterface $instance
      */
     public static function use(?RequestFactoryInterface $instance): void;
 

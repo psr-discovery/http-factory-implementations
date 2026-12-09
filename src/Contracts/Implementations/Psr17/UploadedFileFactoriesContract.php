@@ -20,8 +20,6 @@ interface UploadedFileFactoriesContract extends FactoriesContract
 
     /**
      * Use a specific implementation instance.
-     *
-     * @param ?UploadedFileFactoryInterface $instance
      */
     public static function use(?UploadedFileFactoryInterface $instance): void;
 
