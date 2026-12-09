@@ -15,18 +15,17 @@ composer install
 composer test            # pest, phpstan, psalm, rector (dry run), phpcs (dry run), in that order
 composer pest            # tests only, random order
 composer pest:coverage   # needs pcov or xdebug
-vendor/bin/pest tests/Unit/SomeTest.php
-vendor/bin/pest --filter "name of the test"
+vendor/bin/pest tests/Unit/Implementations/Psr17/FactoriesTest.php
+vendor/bin/pest --filter "keeps the default candidates"
 composer phpstan         # level max + strict rules
 composer psalm           # errorLevel 1
 composer rector          # dry run; composer rector:fix applies
 composer phpcs           # dry run; composer phpcs:fix applies
 ```
 
-- There are no tests yet (`tests/Unit/.gitkeep`): `composer pest` prints "No tests found" and exits 0. The only test file in the suite is `tests/Unit/Implementations/Psr18/ClientsTest.php` in the sibling `http-client-implementations` repo; use it as the model.
+- Tests are in `tests/Unit/Implementations/Psr17/FactoriesTest.php` and run against all five registries through the `registries` dataset. The registries and `Discover` keep process-global static state and Pest runs in random order, so `beforeEach` resets both by reflection. `tests/Fixtures/typo3.php` declares stand-ins for TYPO3's `UriFactory` and `UploadedFileFactory`, so those two builders can run without `typo3/core` installed.
 - `composer.lock` is gitignored, so installs always resolve the newest versions the constraints allow.
 - php-cs-fixer, rector, phpstan and psalm only look at `src/`. Nothing lints or analyses `tests/`.
-- `composer mutate` is defined but Infection is not a dev dependency, so it fails.
 - CI (`.github/workflows/`) runs one workflow per tool on PRs and pushes to `1.x`, on PHP 8.2 only, plus `composer validate` and `composer normalize` (keep `composer.json` in normalized key order).
 - The dev tools are old majors (Pest 2, PHPStan 1, Psalm 5, Rector 0.15). Psalm 5 caps PHP at 8.3, so on newer PHP `composer install` fails unless you add `--ignore-platform-req=php`. Seen on PHP 8.6: pest and phpstan work (Pest marks every test "deprecated" because of vendor deprecation notices, exit code 0), psalm and rector crash inside vendor code, and php-cs-fixer refuses to run without `PHP_CS_FIXER_IGNORE_ENV=1`. Treat CI as the reference for psalm and rector.
 
@@ -42,9 +41,9 @@ Unlike its siblings, this repo has five registries, one per PSR-17 interface, in
 | `UploadedFileFactories` | `UploadedFileFactoryInterface` | `Discover::httpUploadedFileFactory()` / `httpUploadedFileFactories()` |
 | `UriFactories` | `UriFactoryInterface` | `Discover::httpUriFactory()` / `httpUriFactories()` |
 
-The five files are copies that differ only in the interface, the builder class names and the `Discover` methods they call. A change to one almost always has to be made in all five. Their interfaces in `src/Contracts/Implementations/Psr17/` extend a shared `FactoriesContract` and add only the three typed methods (`discover()`, `singleton()`, `use()`).
+The five files are copies that differ only in the interface, the builder class names and the `Discover` methods they call. A change to one almost always has to be made in all five. Their interfaces in `src/Contracts/Implementations/Psr17/` extend a shared `FactoriesContract` and add only the four typed methods (`discover()`, `singleton()`, `use()`, `using()`).
 
-This package requires `psr-discovery/discovery` `^1.1` rather than `^1.0` because the uploaded-file and URI methods were added to `Discover` in 1.1.0.
+This package requires `psr-discovery/discovery` `^1.3`: `Discover` gained the uploaded-file and URI methods in 1.1.0 and began returning the instance given to `use()` in 1.3.0.
 
 `PsrDiscovery\` maps to `src/` here and in every other suite package, so these classes share one namespace with the core's. Everything is static and process-global.
 
@@ -54,15 +53,15 @@ Registry API (shown for `RequestFactories`):
 - `allCandidates()` is `candidates()` plus implementations that are recognised but need configuration to construct (their builder is `static fn () => null`). None of the five adds anything beyond `candidates()`. It copies `candidates()` on first call, so later `add()` calls do not reach it.
 - `discover()`, `singleton()` and `discoveries()` delegate to `Discover::httpRequestFactory()` and `Discover::httpRequestFactories()` in the core, unless `use()` supplied an instance.
 - `add()`, `prefer()` and `set()` change the candidates collection, then call `use(null)` to drop the cached instance.
-- `use(?RequestFactoryInterface $instance)` pins an instance. Only the registry's own `discover()` and `singleton()` honour it; `Discover::httpRequestFactory()` never looks at it.
+- `use(?RequestFactoryInterface $instance)` pins an instance and `using()` returns it. `Discover::httpRequestFactory()` asks `using()` before it looks at any candidate, so the pinned instance is returned there too, with or without `singleton: true`. `use(null)` returns to discovery.
 
 What the core does with this class, and what follows from it:
 
-- `Discover` finds the registry through the hard-coded string `'\PsrDiscovery\Implementations\Psr17\RequestFactories'` and calls `candidates()` / `allCandidates()` on it. Renaming the class, its namespace or those methods makes discovery throw `SupportPackageNotFoundException` until `discovery` is changed and released too.
+- `Discover` finds the registry through the hard-coded string `'\PsrDiscovery\Implementations\Psr17\RequestFactories'` and calls `using()`, `candidates()` and `allCandidates()` on it. Renaming the class, its namespace or those methods makes discovery throw `SupportPackageNotFoundException` until `discovery` is changed and released too.
 - A candidate matches when `Composer\InstalledVersions::satisfies()` accepts its package name and constraint. The implementation class itself is never checked, and builders name it as a string default (`string $class = '\Vendor\Client'`) so nothing needs it installed. No test or analyser will catch a wrong class name or constructor argument in a builder: verify them against the upstream package.
 - `CandidatesCollection` is keyed by package name. Adding a second entry for the same package replaces the first, so two version ranges of one package cannot map to different classes.
 - `Discover` remembers the first matched candidate per interface for the rest of the process. `prefer()`, `add()` and `set()` only influence `Discover::httpRequestFactory()` when called before its first use.
-- `Discover` also keeps the collection object it first received. A test that swaps the registry's private statics by reflection (as `ClientsTest` in `http-client-implementations` does) changes what `RequestFactories::candidates()` returns but not what `Discover` iterates, and tests run in random order. Assert on the registry, not on which candidate `Discover` picked.
+- `Discover` also keeps the collection object it first received. A test that resets only the registry's private statics changes what `RequestFactories::candidates()` returns but not what `Discover` iterates, and tests run in random order. That is why `beforeEach` here resets `Discover`'s statics too.
 - The sibling `http-client-implementations` package calls `Discover::httpResponseFactory()`, `httpStreamFactory()`, `httpRequestFactory()` and `httpUriFactory()` from inside its client builders, so these registries are a runtime dependency of PSR-18 discovery.
 
 ## Changing the candidate list
@@ -79,10 +78,3 @@ This is what nearly every change to this repo is.
 Enforced on `src/` by php-cs-fixer and rector, so run `composer phpcs:fix` instead of formatting by hand: `declare(strict_types=1)`, `final` classes, Yoda comparisons, `! $x` spacing, static closures, trailing commas in multiline lists, and class members sorted alphabetically within their visibility group (a new method goes in alphabetical position, not at the end).
 
 Commit subjects in the history use `feat:`, `fix:`, `chore:`, `docs:`, `change:` and `release: X.Y.Z`. `CHANGELOG.md` follows Keep a Changelog and credits the contributor and PR. Releases are tagged `X.Y.Z` on `1.x`.
-
-## Known defects (confirmed 2026-12-08; delete entries as they are fixed)
-
-- `prefer()` and `add()` start with `self::$candidates ??= CandidatesCollection::create()`. If either is the first call to touch the registry, the default list is never built and discovery returns `null`. The README's "Preferring an Implementation" example hits this.
-- The README's "Using a Specific Implementation" section shows `RequestFactories::use('vendor/package')`, but `use()` takes an instance, not a package name.
-- Every registry adds `nyholm/psr7` twice (`^0.2.2`, then `^1.0` with `Psr17Factory`). The collection is keyed by package, so the `^0.2.2` entry is overwritten and never used.
-- In `UploadedFileFactories` and `UriFactories` the `typo3/core` builder names `\TYPO3\CMS\Core\Http\StreamFactory`, the same class as in `StreamFactories`. TYPO3 v10.4 to v13.4 ship `UriFactory` and `UploadedFileFactory` in that namespace.
