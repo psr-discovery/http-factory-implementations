@@ -46,7 +46,7 @@ Unlike its siblings, this repo has five registries, one per PSR-17 interface, in
 | `UploadedFileFactories` | `UploadedFileFactoryInterface` | `Discover::httpUploadedFileFactory()` / `httpUploadedFileFactories()` |
 | `UriFactories` | `UriFactoryInterface` | `Discover::httpUriFactory()` / `httpUriFactories()` |
 
-The five files are copies that differ only in the interface, the builder class names and the `Discover` methods they call. A change to one almost always has to be made in all five. Their interfaces in `src/Contracts/Implementations/Psr17/` extend a shared `FactoriesContract` and add only the four typed methods (`discover()`, `singleton()`, `use()`, `using()`).
+The five files are copies that differ only in the interface, the builder class names and the `Discover` methods they call. One candidate is not in all five: `art4/requests-psr18-adapter` is offered by `RequestFactories` and `StreamFactories` only, because its `HttpClient` implements just those two factory interfaces (and of the stream factory only `createStream()`; the other two methods throw). A change to one almost always has to be made in all five. Their interfaces in `src/Contracts/Implementations/Psr17/` extend a shared `FactoriesContract` and add only the four typed methods (`discover()`, `singleton()`, `use()`, `using()`).
 
 This package requires `psr-discovery/discovery` `^1.3`: `Discover` gained the uploaded-file and URI methods in 1.1.0 and began returning the instance given to `use()` in 1.3.0.
 
