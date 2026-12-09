@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 -   For TYPO3, `UriFactories` and `UploadedFileFactories` built `TYPO3\CMS\Core\Http\StreamFactory`. They now build `UriFactory` and `UploadedFileFactory`.
 -   `allCandidates()` and the plural `Discover` methods (`Discover::httpRequestFactories()` and so on) now reflect `add()`, `prefer()` and `set()` calls made after the list was first read.
 -   The TYPO3 candidate was named `typo3/core`, which is not a package, so TYPO3 was never discovered. It is now `typo3/cms-core`.
+-   `RequestFactories` offered `typo3/cms-core` `^12.0`, where `TYPO3\CMS\Core\Http\RequestFactory` needs a constructor argument and cannot be built. It now offers `^10.1 | ^11.0`. The other four registries are unaffected.
 
 ## [1.2.0] - 2024-12-05
 
