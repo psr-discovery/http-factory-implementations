@@ -3,21 +3,12 @@
 declare(strict_types=1);
 
 use Composer\Semver\Constraint\ConstraintInterface;
-use Composer\Semver\Semver;
-use Composer\Semver\VersionParser;
-use Psr\Http\Message\RequestFactoryInterface;
-use Psr\Http\Message\ResponseFactoryInterface;
-use Psr\Http\Message\StreamFactoryInterface;
-use Psr\Http\Message\UploadedFileFactoryInterface;
-use Psr\Http\Message\UriFactoryInterface;
+use Composer\Semver\{Semver, VersionParser};
+use Psr\Http\Message\{RequestFactoryInterface, ResponseFactoryInterface, StreamFactoryInterface, UploadedFileFactoryInterface, UriFactoryInterface};
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Discover;
 use PsrDiscovery\Entities\CandidateEntity;
-use PsrDiscovery\Implementations\Psr17\RequestFactories;
-use PsrDiscovery\Implementations\Psr17\ResponseFactories;
-use PsrDiscovery\Implementations\Psr17\StreamFactories;
-use PsrDiscovery\Implementations\Psr17\UploadedFileFactories;
-use PsrDiscovery\Implementations\Psr17\UriFactories;
+use PsrDiscovery\Implementations\Psr17\{RequestFactories, ResponseFactories, StreamFactories, UploadedFileFactories, UriFactories};
 
 require_once __DIR__ . '/../../../Fixtures/typo3.php';
 
