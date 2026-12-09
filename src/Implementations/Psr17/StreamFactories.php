@@ -67,12 +67,6 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
         self::$candidates->add(CandidateEntity::create(
             package: 'nyholm/psr7',
-            version: '^0.2.2',
-            builder: static fn (string $class = '\Nyholm\Psr7\Factory\MessageFactory'): object => new $class(),
-        ));
-
-        self::$candidates->add(CandidateEntity::create(
-            package: 'nyholm/psr7',
             version: '^1.0',
             builder: static fn (string $class = '\Nyholm\Psr7\Factory\Psr17Factory'): object => new $class(),
         ));

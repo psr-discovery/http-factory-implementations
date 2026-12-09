@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 
 -   Require `psr-discovery/discovery` `^1.3`, which is what makes `Discover` honour `use()`.
+-   Removed the `nyholm/psr7` `^0.2.2` candidate. It was always overwritten by the `^1.0` entry for the same package, and that release cannot be installed on PHP 8.2.
 
 ### Fixed
 

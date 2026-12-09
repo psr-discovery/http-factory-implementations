@@ -31,7 +31,7 @@ The following `psr/http-factory-implementation` implementations are discovered a
 -   [httpsoft/http-message](https://github.com/httpsoft/http-message) ^1.0.4
 -   [laminas/laminas-diactoros](https://github.com/laminas/laminas-diactoros) ^2.0
 -   [nimbly/capsule](https://github.com/nimbly/Capsule) ^2.0
--   [nyholm/psr7](https://github.com/Nyholm/psr7) ^0.2.2 | ^1.0
+-   [nyholm/psr7](https://github.com/Nyholm/psr7) ^1.0
 -   [slim/psr7](https://github.com/slimphp/Slim-Psr7) ^1.0
 -   [tuupola/http-factory](https://github.com/tuupola/http-factory) ^1.0.2
 -   [typo3/core](https://github.com/TYPO3-CMS/core) ^10.1 | ^11.0 | ^12.0
