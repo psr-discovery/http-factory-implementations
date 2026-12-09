@@ -17,15 +17,12 @@ final class UriFactories extends Implementation implements UriFactoriesContract
 
     private static ?CandidatesCollection $extendedCandidates = null;
 
-    private static ?UriFactoryInterface  $singleton = null;
-
     private static ?UriFactoryInterface  $using = null;
 
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     /**
@@ -139,7 +136,6 @@ final class UriFactories extends Implementation implements UriFactoriesContract
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     public static function set(CandidatesCollection $candidates): void
@@ -147,21 +143,22 @@ final class UriFactories extends Implementation implements UriFactoriesContract
         self::$candidates ??= CandidatesCollection::create();
         parent::set($candidates);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
+    /**
+     * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
+     */
     public static function singleton(): ?UriFactoryInterface
     {
         if (self::$using instanceof UriFactoryInterface) {
             return self::$using;
         }
 
-        return self::$singleton ??= self::discover();
+        return Discover::httpUriFactory(singleton: true);
     }
 
     public static function use(?UriFactoryInterface $instance): void
     {
-        self::$singleton = $instance;
         self::$using = $instance;
     }
 

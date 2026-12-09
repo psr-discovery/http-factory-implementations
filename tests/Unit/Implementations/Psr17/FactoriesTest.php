@@ -22,14 +22,14 @@ beforeEach(function (): void {
     foreach ([RequestFactories::class, ResponseFactories::class, StreamFactories::class, UploadedFileFactories::class, UriFactories::class] as $registry) {
         $reflection = new ReflectionClass($registry);
 
-        foreach (['candidates', 'extendedCandidates', 'singleton', 'using'] as $property) {
+        foreach (['candidates', 'extendedCandidates', 'using'] as $property) {
             $reflection->getProperty($property)->setValue(null, null);
         }
     }
 
     $discover = new ReflectionClass(Discover::class);
 
-    foreach (['candidates', 'discovered', 'extendedCandidates', 'singletons'] as $property) {
+    foreach (['candidates', 'discovered', 'extendedCandidates', 'singletons', 'snapshots'] as $property) {
         $discover->getProperty($property)->setValue(null, []);
     }
 });
@@ -106,4 +106,23 @@ it('reorders the list allCandidates() already returned when prefer() is called',
     $registry::prefer('nyholm/psr7');
 
     expect(array_key_first($all->all()))->toBe('nyholm/psr7');
+})->with('registries');
+
+it('shares its singleton with Discover', function (string $registry, string $interface, string $method): void {
+    $registry::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => mock($interface)),
+    ]));
+
+    expect($registry::singleton())->toBe(Discover::{$method}(singleton: true));
+})->with('registries');
+
+it('keeps the instance passed to use() when its candidates change', function (string $registry, string $interface, string $method): void {
+    $instance = mock($interface);
+    $registry::use($instance);
+
+    $registry::add(CandidateEntity::create('vendor/custom', '^1.0', static fn (): object => new stdClass()));
+    $registry::prefer('vendor/custom');
+    $registry::set(CandidatesCollection::create());
+
+    expect($registry::using())->toBe($instance);
 })->with('registries');

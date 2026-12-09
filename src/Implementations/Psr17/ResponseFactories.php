@@ -17,15 +17,12 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
 
     private static ?CandidatesCollection     $extendedCandidates = null;
 
-    private static ?ResponseFactoryInterface $singleton = null;
-
     private static ?ResponseFactoryInterface $using = null;
 
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     /**
@@ -145,7 +142,6 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     public static function set(CandidatesCollection $candidates): void
@@ -153,21 +149,22 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
         self::$candidates ??= CandidatesCollection::create();
         parent::set($candidates);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
+    /**
+     * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
+     */
     public static function singleton(): ?ResponseFactoryInterface
     {
         if (self::$using instanceof ResponseFactoryInterface) {
             return self::$using;
         }
 
-        return self::$singleton ??= self::discover();
+        return Discover::httpResponseFactory(singleton: true);
     }
 
     public static function use(?ResponseFactoryInterface $instance): void
     {
-        self::$singleton = $instance;
         self::$using = $instance;
     }
 

@@ -17,15 +17,12 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
     private static ?CandidatesCollection   $extendedCandidates = null;
 
-    private static ?StreamFactoryInterface $singleton = null;
-
     private static ?StreamFactoryInterface $using = null;
 
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     /**
@@ -145,7 +142,6 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     public static function set(CandidatesCollection $candidates): void
@@ -153,21 +149,22 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
         self::$candidates ??= CandidatesCollection::create();
         parent::set($candidates);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
+    /**
+     * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
+     */
     public static function singleton(): ?StreamFactoryInterface
     {
         if (self::$using instanceof StreamFactoryInterface) {
             return self::$using;
         }
 
-        return self::$singleton ??= self::discover();
+        return Discover::httpStreamFactory(singleton: true);
     }
 
     public static function use(?StreamFactoryInterface $instance): void
     {
-        self::$singleton = $instance;
         self::$using = $instance;
     }
 

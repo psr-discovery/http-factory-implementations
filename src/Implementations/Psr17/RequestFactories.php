@@ -17,15 +17,12 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
 
     private static ?CandidatesCollection    $extendedCandidates = null;
 
-    private static ?RequestFactoryInterface $singleton = null;
-
     private static ?RequestFactoryInterface $using = null;
 
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     /**
@@ -145,7 +142,6 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     public static function set(CandidatesCollection $candidates): void
@@ -153,21 +149,22 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
         self::$candidates ??= CandidatesCollection::create();
         parent::set($candidates);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
+    /**
+     * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
+     */
     public static function singleton(): ?RequestFactoryInterface
     {
         if (self::$using instanceof RequestFactoryInterface) {
             return self::$using;
         }
 
-        return self::$singleton ??= self::discover();
+        return Discover::httpRequestFactory(singleton: true);
     }
 
     public static function use(?RequestFactoryInterface $instance): void
     {
-        self::$singleton = $instance;
         self::$using = $instance;
     }
 

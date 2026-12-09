@@ -17,15 +17,12 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
 
     private static ?CandidatesCollection         $extendedCandidates = null;
 
-    private static ?UploadedFileFactoryInterface $singleton = null;
-
     private static ?UploadedFileFactoryInterface $using = null;
 
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     /**
@@ -139,7 +136,6 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
     {
         parent::prefer($package);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
     public static function set(CandidatesCollection $candidates): void
@@ -147,21 +143,22 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
         self::$candidates ??= CandidatesCollection::create();
         parent::set($candidates);
         self::refreshExtendedCandidates();
-        self::use(null);
     }
 
+    /**
+     * @psalm-suppress MoreSpecificReturnType,LessSpecificReturnStatement
+     */
     public static function singleton(): ?UploadedFileFactoryInterface
     {
         if (self::$using instanceof UploadedFileFactoryInterface) {
             return self::$using;
         }
 
-        return self::$singleton ??= self::discover();
+        return Discover::httpUploadedFileFactory(singleton: true);
     }
 
     public static function use(?UploadedFileFactoryInterface $instance): void
     {
-        self::$singleton = $instance;
         self::$using = $instance;
     }
 
