@@ -34,7 +34,7 @@ The following `psr/http-factory-implementation` implementations are discovered a
 -   [nyholm/psr7](https://github.com/Nyholm/psr7) ^1.0
 -   [slim/psr7](https://github.com/slimphp/Slim-Psr7) ^1.0
 -   [tuupola/http-factory](https://github.com/tuupola/http-factory) ^1.0.2
--   [typo3/cms-core](https://github.com/TYPO3-CMS/core) ^10.1 | ^11.0 | ^12.0 | ^13.0 | ^14.0 (request factories: ^10.1 | ^11.0)
+-   [typo3/cms-core](https://github.com/TYPO3-CMS/core) ^11.0 | ^12.0 | ^13.0 | ^14.0 (request factories: ^11.0)
 
 The following mock implementations are also available:
 

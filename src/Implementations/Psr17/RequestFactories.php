@@ -94,7 +94,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
 
         self::$candidates->add(CandidateEntity::create(
             package: 'typo3/cms-core',
-            version: '^10.1 | ^11.0',
+            version: '^11.0',
             builder: static fn (string $class = '\TYPO3\CMS\Core\Http\RequestFactory'): object => new $class(),
         ));
 

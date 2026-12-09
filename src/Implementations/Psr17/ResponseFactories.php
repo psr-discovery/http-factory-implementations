@@ -94,7 +94,7 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
 
         self::$candidates->add(CandidateEntity::create(
             package: 'typo3/cms-core',
-            version: '^10.1 | ^11.0 | ^12.0 | ^13.0 | ^14.0',
+            version: '^11.0 | ^12.0 | ^13.0 | ^14.0',
             builder: static fn (string $class = '\TYPO3\CMS\Core\Http\ResponseFactory'): object => new $class(),
         ));
 

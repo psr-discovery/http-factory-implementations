@@ -95,7 +95,7 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
         self::$candidates->add(CandidateEntity::create(
             package: 'typo3/cms-core',
-            version: '^10.1 | ^11.0 | ^12.0 | ^13.0 | ^14.0',
+            version: '^11.0 | ^12.0 | ^13.0 | ^14.0',
             builder: static fn (string $class = '\TYPO3\CMS\Core\Http\StreamFactory'): object => new $class(),
         ));
 

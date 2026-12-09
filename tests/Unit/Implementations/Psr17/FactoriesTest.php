@@ -210,6 +210,13 @@ it('offers the TYPO3 request factory only where it needs no constructor argument
         ->and(Semver::satisfies('12.4.45', $version))->toBeFalse();
 });
 
+it('offers typo3/cms-core only at the releases that install on PHP 8.2', function (string $registry): void {
+    $version = $registry::candidates()->get('typo3/cms-core')?->getVersion() ?? '';
+
+    expect(Semver::satisfies('11.5.41', $version))->toBeTrue()
+        ->and(Semver::satisfies('10.4.37', $version))->toBeFalse();
+})->with('registries');
+
 it('returns the same candidates collection on every call', function (string $registry, string $interface, string $method): void {
     expect($registry::candidates())->toBe($registry::candidates())
         ->and($registry::allCandidates())->toBe($registry::allCandidates());
