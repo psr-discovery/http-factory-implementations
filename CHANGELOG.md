@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 
 -   `typo3/cms-core` is supported at `^11.0 | ^12.0 | ^13.0 | ^14.0` instead of `^10.1 | ^11.0 | ^12.0 | ^13.0 | ^14.0`, and by `RequestFactories` at `^11.0` instead of `^10.1 | ^11.0`. Release 10 cannot be installed on PHP 8.2, which this package requires.
+-   `http-interop/http-factory-guzzle` is supported at `^1.0` instead of `^0.2 | ^1.0`. Release 0.2 implements the `http-interop/http-factory` interfaces that came before PSR-17, so its factories are not PSR-17 factories.
 
 ## [1.4.0] - 2026-12-08
 

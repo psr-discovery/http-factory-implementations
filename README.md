@@ -27,7 +27,7 @@ The following `psr/http-factory-implementation` implementations are discovered a
 
 -   [art4/requests-psr18-adapter](https://github.com/Art4/WP-Requests-PSR18-Adapter) ^1.3 (request and stream factories)
 -   [guzzlehttp/psr7](https://github.com/guzzle/psr7) ^2.0 | ^3.0
--   [http-interop/http-factory-guzzle](https://github.com/http-interop/http-factory-guzzle) ^0.2 | ^1.0
+-   [http-interop/http-factory-guzzle](https://github.com/http-interop/http-factory-guzzle) ^1.0
 -   [httpsoft/http-message](https://github.com/httpsoft/http-message) ^1.0.4
 -   [laminas/laminas-diactoros](https://github.com/laminas/laminas-diactoros) ^2.0 | ^3.0
 -   [nimbly/capsule](https://github.com/nimbly/Capsule) ^2.0 | ^3.0

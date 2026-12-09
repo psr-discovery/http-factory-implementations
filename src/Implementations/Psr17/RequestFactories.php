@@ -76,7 +76,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
 
         self::$candidates->add(CandidateEntity::create(
             package: 'http-interop/http-factory-guzzle',
-            version: '^0.2 | ^1.0',
+            version: '^1.0',
             builder: static fn (string $class = '\Http\Factory\Guzzle\RequestFactory'): object => new $class(),
         ));
 

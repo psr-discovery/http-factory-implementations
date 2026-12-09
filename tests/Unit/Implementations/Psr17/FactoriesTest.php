@@ -217,6 +217,13 @@ it('offers typo3/cms-core only at the releases that install on PHP 8.2', functio
         ->and(Semver::satisfies('10.4.37', $version))->toBeFalse();
 })->with('registries');
 
+it('offers http-interop/http-factory-guzzle only from its first PSR-17 release', function (string $registry): void {
+    $version = $registry::candidates()->get('http-interop/http-factory-guzzle')?->getVersion() ?? '';
+
+    expect(Semver::satisfies('1.2.1', $version))->toBeTrue()
+        ->and(Semver::satisfies('0.2.0', $version))->toBeFalse();
+})->with('registries');
+
 it('returns the same candidates collection on every call', function (string $registry, string $interface, string $method): void {
     expect($registry::candidates())->toBe($registry::candidates())
         ->and($registry::allCandidates())->toBe($registry::allCandidates());

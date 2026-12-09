@@ -77,7 +77,7 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
         self::$candidates->add(CandidateEntity::create(
             package: 'http-interop/http-factory-guzzle',
-            version: '^0.2 | ^1.0',
+            version: '^1.0',
             builder: static fn (string $class = '\Http\Factory\Guzzle\StreamFactory'): object => new $class(),
         ));
 
