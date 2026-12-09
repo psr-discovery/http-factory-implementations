@@ -17,7 +17,7 @@ final class UriFactories extends Implementation implements UriFactoriesContract
 
     private static ?CandidatesCollection $extendedCandidates = null;
 
-    private static ?UriFactoryInterface  $using = null;
+    private static ?UriFactoryInterface $using = null;
 
     public static function add(CandidateEntity $candidate): void
     {

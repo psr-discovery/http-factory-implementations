@@ -13,9 +13,9 @@ use PsrDiscovery\Implementations\Implementation;
 
 final class ResponseFactories extends Implementation implements ResponseFactoriesContract
 {
-    private static ?CandidatesCollection     $candidates = null;
+    private static ?CandidatesCollection $candidates = null;
 
-    private static ?CandidatesCollection     $extendedCandidates = null;
+    private static ?CandidatesCollection $extendedCandidates = null;
 
     private static ?ResponseFactoryInterface $using = null;
 

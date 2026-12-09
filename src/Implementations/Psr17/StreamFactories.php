@@ -13,9 +13,9 @@ use PsrDiscovery\Implementations\Implementation;
 
 final class StreamFactories extends Implementation implements StreamFactoriesContract
 {
-    private static ?CandidatesCollection   $candidates = null;
+    private static ?CandidatesCollection $candidates = null;
 
-    private static ?CandidatesCollection   $extendedCandidates = null;
+    private static ?CandidatesCollection $extendedCandidates = null;
 
     private static ?StreamFactoryInterface $using = null;
 
