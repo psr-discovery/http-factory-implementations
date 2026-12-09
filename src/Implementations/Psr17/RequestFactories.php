@@ -60,7 +60,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
 
         self::$candidates->add(CandidateEntity::create(
             package: 'guzzlehttp/psr7',
-            version: '^2.0',
+            version: '^2.0 | ^3.0',
             builder: static fn (string $class = '\GuzzleHttp\Psr7\HttpFactory'): object => new $class(),
         ));
 
@@ -78,7 +78,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
 
         self::$candidates->add(CandidateEntity::create(
             package: 'laminas/laminas-diactoros',
-            version: '^2.0',
+            version: '^2.0 | ^3.0',
             builder: static fn (string $class = '\Laminas\Diactoros\RequestFactory'): object => new $class(),
         ));
 
@@ -96,7 +96,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
 
         self::$candidates->add(CandidateEntity::create(
             package: 'nimbly/capsule',
-            version: '^2.0',
+            version: '^2.0 | ^3.0',
             builder: static fn (string $class = '\Nimbly\Capsule\Factory\RequestFactory'): object => new $class(),
         ));
 

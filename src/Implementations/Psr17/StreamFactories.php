@@ -60,7 +60,7 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
         self::$candidates->add(CandidateEntity::create(
             package: 'guzzlehttp/psr7',
-            version: '^2.0',
+            version: '^2.0 | ^3.0',
             builder: static fn (string $class = '\GuzzleHttp\Psr7\HttpFactory'): object => new $class(),
         ));
 
@@ -78,7 +78,7 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
         self::$candidates->add(CandidateEntity::create(
             package: 'laminas/laminas-diactoros',
-            version: '^2.0',
+            version: '^2.0 | ^3.0',
             builder: static fn (string $class = '\Laminas\Diactoros\StreamFactory'): object => new $class(),
         ));
 
@@ -90,13 +90,13 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
         self::$candidates->add(CandidateEntity::create(
             package: 'typo3/cms-core',
-            version: '^10.1 | ^11.0 | ^12.0',
+            version: '^10.1 | ^11.0 | ^12.0 | ^13.0 | ^14.0',
             builder: static fn (string $class = '\TYPO3\CMS\Core\Http\StreamFactory'): object => new $class(),
         ));
 
         self::$candidates->add(CandidateEntity::create(
             package: 'nimbly/capsule',
-            version: '^2.0',
+            version: '^2.0 | ^3.0',
             builder: static fn (string $class = '\Nimbly\Capsule\Factory\StreamFactory'): object => new $class(),
         ));
 

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 -   Every registry gains `using()`, which returns the instance set with `use()`. The matching `Discover` method (`Discover::httpRequestFactory()` and so on) now returns that instance instead of ignoring it.
+-   Support for newer releases: `guzzlehttp/psr7` 3, `laminas/laminas-diactoros` 3, `nimbly/capsule` 3, and `typo3/cms-core` 13 and 14 (response, stream, uploaded-file and URI factories).
 
 ### Changed
 

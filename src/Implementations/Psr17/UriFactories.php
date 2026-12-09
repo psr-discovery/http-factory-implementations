@@ -54,7 +54,7 @@ final class UriFactories extends Implementation implements UriFactoriesContract
 
         self::$candidates->add(CandidateEntity::create(
             package: 'guzzlehttp/psr7',
-            version: '^2.0',
+            version: '^2.0 | ^3.0',
             builder: static fn (string $class = '\GuzzleHttp\Psr7\HttpFactory'): object => new $class(),
         ));
 
@@ -72,7 +72,7 @@ final class UriFactories extends Implementation implements UriFactoriesContract
 
         self::$candidates->add(CandidateEntity::create(
             package: 'laminas/laminas-diactoros',
-            version: '^2.0',
+            version: '^2.0 | ^3.0',
             builder: static fn (string $class = '\Laminas\Diactoros\UriFactory'): object => new $class(),
         ));
 
@@ -84,13 +84,13 @@ final class UriFactories extends Implementation implements UriFactoriesContract
 
         self::$candidates->add(CandidateEntity::create(
             package: 'typo3/cms-core',
-            version: '^10.1 | ^11.0 | ^12.0',
+            version: '^10.1 | ^11.0 | ^12.0 | ^13.0 | ^14.0',
             builder: static fn (string $class = '\TYPO3\CMS\Core\Http\UriFactory'): object => new $class(),
         ));
 
         self::$candidates->add(CandidateEntity::create(
             package: 'nimbly/capsule',
-            version: '^2.0',
+            version: '^2.0 | ^3.0',
             builder: static fn (string $class = '\Nimbly\Capsule\Factory\UriFactory'): object => new $class(),
         ));
 

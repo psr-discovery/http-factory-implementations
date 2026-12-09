@@ -26,15 +26,15 @@ Successful discovery requires the presence of a compatible implementation in the
 
 The following `psr/http-factory-implementation` implementations are discovered and instantiated automatically:
 
--   [guzzlehttp/psr7](https://github.com/guzzle/psr7) ^2.0
+-   [guzzlehttp/psr7](https://github.com/guzzle/psr7) ^2.0 | ^3.0
 -   [http-interop/http-factory-guzzle](https://github.com/http-interop/http-factory-guzzle) ^0.2 | ^1.0
 -   [httpsoft/http-message](https://github.com/httpsoft/http-message) ^1.0.4
--   [laminas/laminas-diactoros](https://github.com/laminas/laminas-diactoros) ^2.0
--   [nimbly/capsule](https://github.com/nimbly/Capsule) ^2.0
+-   [laminas/laminas-diactoros](https://github.com/laminas/laminas-diactoros) ^2.0 | ^3.0
+-   [nimbly/capsule](https://github.com/nimbly/Capsule) ^2.0 | ^3.0
 -   [nyholm/psr7](https://github.com/Nyholm/psr7) ^1.0
 -   [slim/psr7](https://github.com/slimphp/Slim-Psr7) ^1.0
 -   [tuupola/http-factory](https://github.com/tuupola/http-factory) ^1.0.2
--   [typo3/cms-core](https://github.com/TYPO3-CMS/core) ^10.1 | ^11.0 | ^12.0 (request factories: ^10.1 | ^11.0)
+-   [typo3/cms-core](https://github.com/TYPO3-CMS/core) ^10.1 | ^11.0 | ^12.0 | ^13.0 | ^14.0 (request factories: ^10.1 | ^11.0)
 
 The following mock implementations are also available:
 
