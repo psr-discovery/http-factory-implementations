@@ -79,7 +79,7 @@ This is what nearly every change to this repo is.
 2. Builders follow `static fn (string $class = '\Vendor\Class'): object => new $class()`, passing constructor dependencies as named arguments when needed.
 3. Update the "Implementations" lists in `README.md` and add a `CHANGELOG.md` entry.
 4. Update the expected package lists in the "priority order" and `allCandidates()` tests. If the package can be installed next to the others, also add it to `require-dev` with the same range (written with `||`, as `composer-normalize` wants) and to the `installed implementations` dataset.
-5. Repeat the edit in all five registry files, using that package's request, response, stream, uploaded-file and URI factory class in each. A range may differ per registry: `RequestFactories` offers `typo3/cms-core` only at `^10.1 | ^11.0`, because from 12 TYPO3's `RequestFactory` needs a constructor argument.
+5. Repeat the edit in all five registry files, using that package's request, response, stream, uploaded-file and URI factory class in each. A range may differ per registry: `RequestFactories` offers `typo3/cms-core` only at `^11.0`, because from 12 TYPO3's `RequestFactory` needs a constructor argument.
 
 ## Conventions
 
