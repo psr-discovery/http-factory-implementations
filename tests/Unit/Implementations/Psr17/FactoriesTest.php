@@ -194,6 +194,15 @@ it('discovers and builds art4/requests-psr18-adapter in the two registries that 
     'StreamFactories' => [StreamFactories::class, StreamFactoryInterface::class, 'httpStreamFactory'],
 ]);
 
+it('creates streams from files and resources with the art4/requests-psr18-adapter stream factory', function (): void {
+    $factory = StreamFactories::candidates()->get('art4/requests-psr18-adapter')?->build();
+
+    expect($factory)->toBeInstanceOf(StreamFactoryInterface::class)
+        ->and((string) $factory->createStream('content'))->toBe('content')
+        ->and((string) $factory->createStreamFromFile(__FILE__))->toStartWith('<?php')
+        ->and($factory->createStreamFromResource(fopen(__FILE__, 'rb'))->read(5))->toBe('<?php');
+});
+
 it('offers the TYPO3 request factory only where it needs no constructor argument', function (): void {
     $version = RequestFactories::candidates()->get('typo3/cms-core')?->getVersion() ?? '';
 
