@@ -24,6 +24,7 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
+        self::refreshExtendedCandidates();
         self::use(null);
     }
 
@@ -36,10 +37,11 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
             return self::$extendedCandidates;
         }
 
-        self::$extendedCandidates = CandidatesCollection::create();
-        self::$extendedCandidates->set(self::candidates());
+        $extendedCandidates = CandidatesCollection::create();
+        self::$extendedCandidates = $extendedCandidates;
+        self::refreshExtendedCandidates();
 
-        return self::$extendedCandidates;
+        return $extendedCandidates;
     }
 
     /**
@@ -136,6 +138,7 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
     public static function prefer(string $package): void
     {
         parent::prefer($package);
+        self::refreshExtendedCandidates();
         self::use(null);
     }
 
@@ -143,6 +146,7 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
     {
         self::$candidates ??= CandidatesCollection::create();
         parent::set($candidates);
+        self::refreshExtendedCandidates();
         self::use(null);
     }
 
@@ -164,5 +168,16 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
     public static function using(): ?UploadedFileFactoryInterface
     {
         return self::$using;
+    }
+
+    private static function refreshExtendedCandidates(): void
+    {
+        $extendedCandidates = self::$extendedCandidates;
+
+        if (! $extendedCandidates instanceof CandidatesCollection) {
+            return;
+        }
+
+        $extendedCandidates->set(self::candidates());
     }
 }

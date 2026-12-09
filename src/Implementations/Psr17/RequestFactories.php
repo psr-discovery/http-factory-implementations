@@ -24,6 +24,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
     public static function add(CandidateEntity $candidate): void
     {
         parent::add($candidate);
+        self::refreshExtendedCandidates();
         self::use(null);
     }
 
@@ -36,10 +37,11 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
             return self::$extendedCandidates;
         }
 
-        self::$extendedCandidates = CandidatesCollection::create();
-        self::$extendedCandidates->set(self::candidates());
+        $extendedCandidates = CandidatesCollection::create();
+        self::$extendedCandidates = $extendedCandidates;
+        self::refreshExtendedCandidates();
 
-        return self::$extendedCandidates;
+        return $extendedCandidates;
     }
 
     /**
@@ -142,6 +144,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
     public static function prefer(string $package): void
     {
         parent::prefer($package);
+        self::refreshExtendedCandidates();
         self::use(null);
     }
 
@@ -149,6 +152,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
     {
         self::$candidates ??= CandidatesCollection::create();
         parent::set($candidates);
+        self::refreshExtendedCandidates();
         self::use(null);
     }
 
@@ -170,5 +174,16 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
     public static function using(): ?RequestFactoryInterface
     {
         return self::$using;
+    }
+
+    private static function refreshExtendedCandidates(): void
+    {
+        $extendedCandidates = self::$extendedCandidates;
+
+        if (! $extendedCandidates instanceof CandidatesCollection) {
+            return;
+        }
+
+        $extendedCandidates->set(self::candidates());
     }
 }

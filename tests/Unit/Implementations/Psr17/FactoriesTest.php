@@ -7,6 +7,7 @@ use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UploadedFileFactoryInterface;
 use Psr\Http\Message\UriFactoryInterface;
+use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Discover;
 use PsrDiscovery\Entities\CandidateEntity;
 use PsrDiscovery\Implementations\Psr17\RequestFactories;
@@ -79,3 +80,30 @@ it('builds the TYPO3 factory for its own interface', function (string $registry,
     'UploadedFileFactories' => [UploadedFileFactories::class, UploadedFileFactoryInterface::class],
     'UriFactories' => [UriFactories::class, UriFactoryInterface::class],
 ]);
+
+it('adds to the list allCandidates() already returned', function (string $registry): void {
+    $all = $registry::allCandidates();
+
+    $registry::add(CandidateEntity::create('vendor/custom', '^1.0', static fn (): object => new stdClass()));
+
+    expect($all->has('vendor/custom'))->toBeTrue();
+})->with('registries');
+
+it('replaces the list allCandidates() already returned when set() is called', function (string $registry): void {
+    $all = $registry::allCandidates();
+
+    $registry::set(CandidatesCollection::create([
+        'vendor/custom' => CandidateEntity::create('vendor/custom', '^1.0', static fn (): object => new stdClass()),
+    ]));
+
+    expect($all->has('vendor/custom'))->toBeTrue();
+    expect($all->has('guzzlehttp/psr7'))->toBeFalse();
+})->with('registries');
+
+it('reorders the list allCandidates() already returned when prefer() is called', function (string $registry): void {
+    $all = $registry::allCandidates();
+
+    $registry::prefer('nyholm/psr7');
+
+    expect(array_key_first($all->all()))->toBe('nyholm/psr7');
+})->with('registries');
