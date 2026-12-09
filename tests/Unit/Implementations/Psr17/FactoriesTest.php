@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Composer\Semver\Constraint\ConstraintInterface;
+use Composer\Semver\Semver;
+use Composer\Semver\VersionParser;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
@@ -122,4 +125,146 @@ it('keeps the instance passed to use() when its candidates change', function (st
     $registry::set(CandidatesCollection::create());
 
     expect($registry::using())->toBe($instance);
+})->with('registries');
+
+dataset('installed implementations', [
+    'guzzlehttp/psr7',
+    'nyholm/psr7',
+    'http-interop/http-factory-guzzle',
+    'laminas/laminas-diactoros',
+    'slim/psr7',
+    'nimbly/capsule',
+    'tuupola/http-factory',
+    'httpsoft/http-message',
+]);
+
+it('lists its candidates in priority order', function (string $registry, bool $hasMock): void {
+    $packages = [
+        'guzzlehttp/psr7',
+        'nyholm/psr7',
+        'http-interop/http-factory-guzzle',
+        'laminas/laminas-diactoros',
+        'slim/psr7',
+        'typo3/cms-core',
+        'nimbly/capsule',
+        'tuupola/http-factory',
+        'httpsoft/http-message',
+    ];
+
+    expect(array_keys($registry::candidates()->all()))->toBe($hasMock ? ['psr-mock/http-factory-implementation', ...$packages] : $packages);
+})->with([
+    'RequestFactories' => [RequestFactories::class, true],
+    'ResponseFactories' => [ResponseFactories::class, true],
+    'StreamFactories' => [StreamFactories::class, true],
+    'UploadedFileFactories' => [UploadedFileFactories::class, false],
+    'UriFactories' => [UriFactories::class, false],
+]);
+
+it('adds no candidates that need configuration in allCandidates()', function (string $registry): void {
+    expect(array_keys($registry::allCandidates()->all()))->toBe(array_keys($registry::candidates()->all()));
+})->with('registries');
+
+it('gives every candidate a version constraint Composer can parse', function (string $registry): void {
+    $parser = new VersionParser();
+
+    foreach ($registry::allCandidates()->all() as $candidate) {
+        expect($parser->parseConstraints($candidate->getVersion()))->toBeInstanceOf(ConstraintInterface::class);
+    }
+})->with('registries');
+
+it('discovers and builds each implementation installed for development', function (string $registry, string $interface, string $method, string $package): void {
+    $candidate = $registry::candidates()->get($package);
+
+    expect($candidate)->toBeInstanceOf(CandidateEntity::class);
+
+    $built = $candidate->build();
+    $registry::prefer($package);
+
+    expect($built)->toBeInstanceOf($interface)
+        ->and(Discover::{$method}())->toBeInstanceOf($built::class);
+})->with('registries')->with('installed implementations');
+
+it('offers the TYPO3 request factory only where it needs no constructor argument', function (): void {
+    $version = RequestFactories::candidates()->get('typo3/cms-core')?->getVersion() ?? '';
+
+    expect(Semver::satisfies('11.5.41', $version))->toBeTrue()
+        ->and(Semver::satisfies('12.4.45', $version))->toBeFalse();
+});
+
+it('returns the same candidates collection on every call', function (string $registry, string $interface, string $method): void {
+    expect($registry::candidates())->toBe($registry::candidates())
+        ->and($registry::allCandidates())->toBe($registry::allCandidates());
+})->with('registries');
+
+it('discovers a candidate passed to add() once it is preferred', function (string $registry, string $interface, string $method): void {
+    $instance = mock($interface);
+    $registry::add(CandidateEntity::create('pestphp/pest', '*', static fn (): object => $instance));
+    $registry::prefer('pestphp/pest');
+
+    expect($registry::discover())->toBe($instance);
+})->with('registries');
+
+it('discovers only from the candidates passed to set()', function (string $registry, string $interface, string $method): void {
+    $instance = mock($interface);
+    $registry::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => $instance),
+    ]));
+
+    expect($registry::discover())->toBe($instance);
+})->with('registries');
+
+it('discovers nothing when no candidate is installed', function (string $registry, string $interface, string $method): void {
+    $registry::set(CandidatesCollection::create([
+        CandidateEntity::create('vendor/missing', '^1.0', static fn (): object => new stdClass()),
+    ]));
+
+    expect($registry::discover())->toBeNull()
+        ->and($registry::singleton())->toBeNull();
+})->with('registries');
+
+it('builds a new instance on every discover() call', function (string $registry, string $interface, string $method): void {
+    $registry::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => mock($interface)),
+    ]));
+
+    expect($registry::discover())->toBeInstanceOf($interface)->not->toBe($registry::discover());
+})->with('registries');
+
+it('returns one instance from singleton()', function (string $registry, string $interface, string $method): void {
+    $registry::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => mock($interface)),
+    ]));
+
+    expect($registry::singleton())->toBeInstanceOf($interface)->toBe($registry::singleton());
+})->with('registries');
+
+it('returns the instance passed to use() from discover() and singleton()', function (string $registry, string $interface, string $method): void {
+    $instance = mock($interface);
+    $registry::use($instance);
+
+    expect($registry::discover())->toBe($instance)
+        ->and($registry::singleton())->toBe($instance);
+})->with('registries');
+
+it('returns to discovery when use() is given null', function (string $registry, string $interface, string $method): void {
+    $discovered = mock($interface);
+    $registry::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => $discovered),
+    ]));
+    $registry::use(mock($interface));
+    $registry::use(null);
+
+    expect($registry::using())->toBeNull()
+        ->and($registry::discover())->toBe($discovered);
+})->with('registries');
+
+it('lists the installed candidates through discoveries()', function (string $registry, string $interface, string $method): void {
+    $registry::set(CandidatesCollection::create([
+        CandidateEntity::create('pestphp/pest', '*', static fn (): object => new stdClass()),
+        CandidateEntity::create('vendor/missing', '^1.0', static fn (): object => new stdClass()),
+    ]));
+
+    $packages = array_map(static fn (CandidateEntity $candidate): string => $candidate->getPackage(), $registry::discoveries());
+
+    expect($packages)->toContain('pestphp/pest')->not->toContain('vendor/missing');
 })->with('registries');
