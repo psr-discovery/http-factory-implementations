@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+-   Support for [`neos/http-factories`](https://github.com/neos/http-factories) `^7.0 | ^8.0 | ^9.0`, the PSR-17 factories of Neos Flow. It is the last candidate in every registry, so an application that had a factory discovered before keeps it. An application on Flow 7, which installs `guzzlehttp/psr7` 1, had none discovered and now gets these.
+
 ## [1.4.1] - 2026-12-09
 
 ### Changed

@@ -110,6 +110,12 @@ final class UriFactories extends Implementation implements UriFactoriesContract
             builder: static fn (string $class = '\HttpSoft\Message\UriFactory'): object => new $class(),
         ));
 
+        self::$candidates->add(CandidateEntity::create(
+            package: 'neos/http-factories',
+            version: '^7.0 | ^8.0 | ^9.0',
+            builder: static fn (string $class = '\Neos\Http\Factories\UriFactory'): object => new $class(),
+        ));
+
         return self::$candidates;
     }
 

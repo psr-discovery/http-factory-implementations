@@ -116,6 +116,12 @@ final class ResponseFactories extends Implementation implements ResponseFactorie
             builder: static fn (string $class = '\HttpSoft\Message\ResponseFactory'): object => new $class(),
         ));
 
+        self::$candidates->add(CandidateEntity::create(
+            package: 'neos/http-factories',
+            version: '^7.0 | ^8.0 | ^9.0',
+            builder: static fn (string $class = '\Neos\Http\Factories\ResponseFactory'): object => new $class(),
+        ));
+
         return self::$candidates;
     }
 

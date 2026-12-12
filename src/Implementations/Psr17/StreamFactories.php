@@ -123,6 +123,12 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
             builder: static fn (StreamFactoryInterface $factory = new \Art4\Requests\Psr\HttpClient()): object => new ResourceStreamFactory($factory),
         ));
 
+        self::$candidates->add(CandidateEntity::create(
+            package: 'neos/http-factories',
+            version: '^7.0 | ^8.0 | ^9.0',
+            builder: static fn (string $class = '\Neos\Http\Factories\StreamFactory'): object => new $class(),
+        ));
+
         return self::$candidates;
     }
 

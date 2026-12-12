@@ -110,6 +110,12 @@ final class UploadedFileFactories extends Implementation implements UploadedFile
             builder: static fn (string $class = '\HttpSoft\Message\UploadedFileFactory'): object => new $class(),
         ));
 
+        self::$candidates->add(CandidateEntity::create(
+            package: 'neos/http-factories',
+            version: '^7.0 | ^8.0 | ^9.0',
+            builder: static fn (string $class = '\Neos\Http\Factories\UploadedFileFactory'): object => new $class(),
+        ));
+
         return self::$candidates;
     }
 

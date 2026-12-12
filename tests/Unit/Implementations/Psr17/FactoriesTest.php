@@ -127,6 +127,7 @@ dataset('installed implementations', [
     'nimbly/capsule',
     'tuupola/http-factory',
     'httpsoft/http-message',
+    'neos/http-factories',
 ]);
 
 it('lists its candidates in priority order', function (string $registry, bool $hasMock, bool $hasRequestsAdapter): void {
@@ -146,6 +147,7 @@ it('lists its candidates in priority order', function (string $registry, bool $h
         ...($hasMock ? ['psr-mock/http-factory-implementation'] : []),
         ...$packages,
         ...($hasRequestsAdapter ? ['art4/requests-psr18-adapter'] : []),
+        'neos/http-factories',
     ]);
 })->with([
     'RequestFactories' => [RequestFactories::class, true, true],
@@ -222,6 +224,14 @@ it('offers http-interop/http-factory-guzzle only from its first PSR-17 release',
 
     expect(Semver::satisfies('1.2.1', $version))->toBeTrue()
         ->and(Semver::satisfies('0.2.0', $version))->toBeFalse();
+})->with('registries');
+
+it('offers neos/http-factories only at the releases that install on PHP 8.2', function (string $registry): void {
+    $version = $registry::candidates()->get('neos/http-factories')?->getVersion() ?? '';
+
+    expect(Semver::satisfies('7.0.0', $version))->toBeTrue()
+        ->and(Semver::satisfies('9.2.5', $version))->toBeTrue()
+        ->and(Semver::satisfies('6.3.21', $version))->toBeFalse();
 })->with('registries');
 
 it('returns the same candidates collection on every call', function (string $registry, string $interface, string $method): void {

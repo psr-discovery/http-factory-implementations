@@ -122,6 +122,12 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
             builder: static fn (string $class = '\Art4\Requests\Psr\HttpClient'): object => new $class(),
         ));
 
+        self::$candidates->add(CandidateEntity::create(
+            package: 'neos/http-factories',
+            version: '^7.0 | ^8.0 | ^9.0',
+            builder: static fn (string $class = '\Neos\Http\Factories\RequestFactory'): object => new $class(),
+        ));
+
         return self::$candidates;
     }
 
