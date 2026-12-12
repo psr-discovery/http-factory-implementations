@@ -224,6 +224,22 @@ it('creates a server request with each implementation installed for development'
         ->and($request->getServerParams())->toBe(['REMOTE_ADDR' => '192.0.2.1']);
 })->with('installed implementations');
 
+it('discovers and builds psr-mock/http-factory-implementation in the three registries that offer it', function (string $registry, string $interface, string $method): void {
+    $candidate = $registry::candidates()->get('psr-mock/http-factory-implementation');
+
+    expect($candidate)->toBeInstanceOf(CandidateEntity::class);
+
+    $built = $candidate->build();
+    $registry::prefer('psr-mock/http-factory-implementation');
+
+    expect($built)->toBeInstanceOf($interface)
+        ->and(Discover::{$method}())->toBeInstanceOf($built::class);
+})->with([
+    'RequestFactories' => [RequestFactories::class, RequestFactoryInterface::class, 'httpRequestFactory'],
+    'ResponseFactories' => [ResponseFactories::class, ResponseFactoryInterface::class, 'httpResponseFactory'],
+    'StreamFactories' => [StreamFactories::class, StreamFactoryInterface::class, 'httpStreamFactory'],
+]);
+
 it('discovers and builds art4/requests-psr18-adapter in the two registries that offer it', function (string $registry, string $interface, string $method): void {
     $candidate = $registry::candidates()->get('art4/requests-psr18-adapter');
 
