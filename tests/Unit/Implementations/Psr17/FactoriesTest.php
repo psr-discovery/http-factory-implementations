@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 use Composer\Semver\Constraint\ConstraintInterface;
 use Composer\Semver\{Semver, VersionParser};
-use Psr\Http\Message\{RequestFactoryInterface, ResponseFactoryInterface, StreamFactoryInterface, UploadedFileFactoryInterface, UriFactoryInterface};
+use Psr\Http\Message\{RequestFactoryInterface, ResponseFactoryInterface, ServerRequestFactoryInterface, StreamFactoryInterface, UploadedFileFactoryInterface, UriFactoryInterface};
 use PsrDiscovery\Collections\CandidatesCollection;
 use PsrDiscovery\Discover;
 use PsrDiscovery\Entities\CandidateEntity;
-use PsrDiscovery\Implementations\Psr17\{RequestFactories, ResponseFactories, StreamFactories, UploadedFileFactories, UriFactories};
+use PsrDiscovery\Implementations\Psr17\{RequestFactories, ResponseFactories, ServerRequestFactories, StreamFactories, UploadedFileFactories, UriFactories};
 
 require_once __DIR__ . '/../../../Fixtures/typo3.php';
 
 beforeEach(function (): void {
-    foreach ([RequestFactories::class, ResponseFactories::class, StreamFactories::class, UploadedFileFactories::class, UriFactories::class] as $registry) {
+    foreach ([RequestFactories::class, ResponseFactories::class, ServerRequestFactories::class, StreamFactories::class, UploadedFileFactories::class, UriFactories::class] as $registry) {
         $reflection = new ReflectionClass($registry);
 
         foreach (['candidates', 'extendedCandidates', 'using'] as $property) {
@@ -29,6 +29,15 @@ beforeEach(function (): void {
 });
 
 dataset('registries', [
+    'RequestFactories' => [RequestFactories::class, RequestFactoryInterface::class, 'httpRequestFactory'],
+    'ResponseFactories' => [ResponseFactories::class, ResponseFactoryInterface::class, 'httpResponseFactory'],
+    'ServerRequestFactories' => [ServerRequestFactories::class, ServerRequestFactoryInterface::class, 'httpServerRequestFactory'],
+    'StreamFactories' => [StreamFactories::class, StreamFactoryInterface::class, 'httpStreamFactory'],
+    'UploadedFileFactories' => [UploadedFileFactories::class, UploadedFileFactoryInterface::class, 'httpUploadedFileFactory'],
+    'UriFactories' => [UriFactories::class, UriFactoryInterface::class, 'httpUriFactory'],
+]);
+
+dataset('registries that build neos/http-factories', [
     'RequestFactories' => [RequestFactories::class, RequestFactoryInterface::class, 'httpRequestFactory'],
     'ResponseFactories' => [ResponseFactories::class, ResponseFactoryInterface::class, 'httpResponseFactory'],
     'StreamFactories' => [StreamFactories::class, StreamFactoryInterface::class, 'httpStreamFactory'],
@@ -127,10 +136,9 @@ dataset('installed implementations', [
     'nimbly/capsule',
     'tuupola/http-factory',
     'httpsoft/http-message',
-    'neos/http-factories',
 ]);
 
-it('lists its candidates in priority order', function (string $registry, bool $hasMock, bool $hasRequestsAdapter): void {
+it('lists its candidates in priority order', function (string $registry, bool $hasMock, bool $hasRequestsAdapter, bool $buildsNeos): void {
     $packages = [
         'guzzlehttp/psr7',
         'nyholm/psr7',
@@ -147,19 +155,30 @@ it('lists its candidates in priority order', function (string $registry, bool $h
         ...($hasMock ? ['psr-mock/http-factory-implementation'] : []),
         ...$packages,
         ...($hasRequestsAdapter ? ['art4/requests-psr18-adapter'] : []),
-        'neos/http-factories',
+        ...($buildsNeos ? ['neos/http-factories'] : []),
     ]);
 })->with([
-    'RequestFactories' => [RequestFactories::class, true, true],
-    'ResponseFactories' => [ResponseFactories::class, true, false],
-    'StreamFactories' => [StreamFactories::class, true, true],
-    'UploadedFileFactories' => [UploadedFileFactories::class, false, false],
-    'UriFactories' => [UriFactories::class, false, false],
+    'RequestFactories' => [RequestFactories::class, true, true, true],
+    'ResponseFactories' => [ResponseFactories::class, true, false, true],
+    'ServerRequestFactories' => [ServerRequestFactories::class, false, false, false],
+    'StreamFactories' => [StreamFactories::class, true, true, true],
+    'UploadedFileFactories' => [UploadedFileFactories::class, false, false, true],
+    'UriFactories' => [UriFactories::class, false, false, true],
 ]);
 
-it('adds no candidates that need configuration in allCandidates()', function (string $registry): void {
-    expect(array_keys($registry::allCandidates()->all()))->toBe(array_keys($registry::candidates()->all()));
-})->with('registries');
+it('appends the candidates that need configuration in allCandidates()', function (string $registry, array $listed): void {
+    expect(array_keys($registry::allCandidates()->all()))->toBe([
+        ...array_keys($registry::candidates()->all()),
+        ...$listed,
+    ]);
+})->with([
+    'RequestFactories' => [RequestFactories::class, []],
+    'ResponseFactories' => [ResponseFactories::class, []],
+    'ServerRequestFactories' => [ServerRequestFactories::class, ['neos/http-factories']],
+    'StreamFactories' => [StreamFactories::class, []],
+    'UploadedFileFactories' => [UploadedFileFactories::class, []],
+    'UriFactories' => [UriFactories::class, []],
+]);
 
 it('gives every candidate a version constraint Composer can parse', function (string $registry): void {
     $parser = new VersionParser();
@@ -180,6 +199,30 @@ it('discovers and builds each implementation installed for development', functio
     expect($built)->toBeInstanceOf($interface)
         ->and(Discover::{$method}())->toBeInstanceOf($built::class);
 })->with('registries')->with('installed implementations');
+
+it('discovers and builds neos/http-factories in the five registries that build it', function (string $registry, string $interface, string $method): void {
+    $candidate = $registry::candidates()->get('neos/http-factories');
+
+    expect($candidate)->toBeInstanceOf(CandidateEntity::class);
+
+    $built = $candidate->build();
+    $registry::prefer('neos/http-factories');
+
+    expect($built)->toBeInstanceOf($interface)
+        ->and(Discover::{$method}())->toBeInstanceOf($built::class);
+})->with('registries that build neos/http-factories');
+
+it('creates a server request with each implementation installed for development', function (string $package): void {
+    $factory = ServerRequestFactories::candidates()->get($package)?->build();
+
+    expect($factory)->toBeInstanceOf(ServerRequestFactoryInterface::class);
+
+    $request = $factory->createServerRequest('POST', 'https://example.com/path', ['REMOTE_ADDR' => '192.0.2.1']);
+
+    expect($request->getMethod())->toBe('POST')
+        ->and((string) $request->getUri())->toBe('https://example.com/path')
+        ->and($request->getServerParams())->toBe(['REMOTE_ADDR' => '192.0.2.1']);
+})->with('installed implementations');
 
 it('discovers and builds art4/requests-psr18-adapter in the two registries that offer it', function (string $registry, string $interface, string $method): void {
     $candidate = $registry::candidates()->get('art4/requests-psr18-adapter');
@@ -227,7 +270,7 @@ it('offers http-interop/http-factory-guzzle only from its first PSR-17 release',
 })->with('registries');
 
 it('offers neos/http-factories only at the releases that install on PHP 8.2', function (string $registry): void {
-    $version = $registry::candidates()->get('neos/http-factories')?->getVersion() ?? '';
+    $version = $registry::allCandidates()->get('neos/http-factories')?->getVersion() ?? '';
 
     expect(Semver::satisfies('7.0.0', $version))->toBeTrue()
         ->and(Semver::satisfies('9.2.5', $version))->toBeTrue()

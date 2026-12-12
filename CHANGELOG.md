@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+-   `ServerRequestFactories`, a registry for PSR-17's `ServerRequestFactoryInterface`, behind `Discover::httpServerRequestFactory()` and `Discover::httpServerRequestFactories()`. It builds the server request factory of `guzzlehttp/psr7`, `nyholm/psr7`, `http-interop/http-factory-guzzle`, `laminas/laminas-diactoros`, `slim/psr7`, `typo3/cms-core`, `nimbly/capsule`, `tuupola/http-factory` and `httpsoft/http-message`, in that order, and lists `neos/http-factories`, whose factory needs constructor arguments.
+
+### Changed
+
+-   Require `psr-discovery/discovery` `^1.4`, the release that added those two methods.
+
 ## [1.5.0] - 2026-12-12
 
 ### Added

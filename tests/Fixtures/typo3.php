@@ -7,7 +7,7 @@ namespace TYPO3\CMS\Core\Http;
 use const UPLOAD_ERR_OK;
 
 use LogicException;
-use Psr\Http\Message\{RequestFactoryInterface, RequestInterface, ResponseFactoryInterface, ResponseInterface, StreamFactoryInterface, StreamInterface, UploadedFileFactoryInterface, UploadedFileInterface, UriFactoryInterface, UriInterface};
+use Psr\Http\Message\{RequestFactoryInterface, RequestInterface, ResponseFactoryInterface, ResponseInterface, ServerRequestFactoryInterface, ServerRequestInterface, StreamFactoryInterface, StreamInterface, UploadedFileFactoryInterface, UploadedFileInterface, UriFactoryInterface, UriInterface};
 
 final class RequestFactory implements RequestFactoryInterface
 {
@@ -20,6 +20,14 @@ final class RequestFactory implements RequestFactoryInterface
 final class ResponseFactory implements ResponseFactoryInterface
 {
     public function createResponse(int $code = 200, string $reasonPhrase = ''): ResponseInterface
+    {
+        throw new LogicException('Not implemented by this stub.');
+    }
+}
+
+final class ServerRequestFactory implements ServerRequestFactoryInterface
+{
+    public function createServerRequest(string $method, $uri, array $serverParams = []): ServerRequestInterface
     {
         throw new LogicException('Not implemented by this stub.');
     }

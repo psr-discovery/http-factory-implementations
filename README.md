@@ -30,12 +30,16 @@ The following `psr/http-factory-implementation` implementations are discovered a
 -   [http-interop/http-factory-guzzle](https://github.com/http-interop/http-factory-guzzle) ^1.0
 -   [httpsoft/http-message](https://github.com/httpsoft/http-message) ^1.0.4
 -   [laminas/laminas-diactoros](https://github.com/laminas/laminas-diactoros) ^2.0 | ^3.0
--   [neos/http-factories](https://github.com/neos/http-factories) ^7.0 | ^8.0 | ^9.0
+-   [neos/http-factories](https://github.com/neos/http-factories) ^7.0 | ^8.0 | ^9.0 (all but server request factories)
 -   [nimbly/capsule](https://github.com/nimbly/Capsule) ^2.0 | ^3.0
 -   [nyholm/psr7](https://github.com/Nyholm/psr7) ^1.0
 -   [slim/psr7](https://github.com/slimphp/Slim-Psr7) ^1.0
 -   [tuupola/http-factory](https://github.com/tuupola/http-factory) ^1.0.2
 -   [typo3/cms-core](https://github.com/TYPO3-CMS/core) ^11.0 | ^12.0 | ^13.0 | ^14.0 (request factories: ^11.0)
+
+The following implementations can be discovered, but require manual instantiation due to their configuration requirements:
+
+-   [neos/http-factories](https://github.com/neos/http-factories) ^7.0 | ^8.0 | ^9.0 (server request factories)
 
 The following mock implementations are also available:
 
@@ -60,6 +64,9 @@ $requestFactory = Discover::httpRequestFactory();
 // Returns a PSR-17 ResponseFactoryInterface instance
 $responseFactory = Discover::httpResponseFactory();
 
+// Returns a PSR-17 ServerRequestFactoryInterface instance
+$serverRequestFactory = Discover::httpServerRequestFactory();
+
 // Returns a PSR-17 StreamFactoryInterface instance
 $streamFactory = Discover::httpStreamFactory();
 
@@ -72,6 +79,8 @@ $uriFactory = Discover::httpUriFactory();
 // Returns a PSR-7 RequestInterface instance
 $request = $requestFactory->createRequest('GET', 'https://example.com');
 ```
+
+`Discover::httpServerRequestFactory()` is available from release 1.6 of this package. A server request factory creates an empty `ServerRequestInterface` from the method, URI and server parameters you pass it. It does not read the current request from PHP's superglobals.
 
 ## Handling Failures
 
@@ -93,7 +102,7 @@ if ($requestFactory === null) {
 
 ## Singletons
 
-By default, the five discovery methods, such as `Discover::httpRequestFactory()`, will always return a new instance of the discovered implementation. If you wish to use a singleton instance instead, simply pass `true` to the `$singleton` parameter of the discovery method.
+By default, the six discovery methods, such as `Discover::httpRequestFactory()`, will always return a new instance of the discovered implementation. If you wish to use a singleton instance instead, simply pass `true` to the `$singleton` parameter of the discovery method.
 
 Example:
 
@@ -132,7 +141,7 @@ RequestFactories::prefer('nyholm/psr7');
 $factory = Discover::httpRequestFactory();
 ```
 
-In this case, this will cause the `httpRequestFactory()` method to return the preferred implementation if it is available, otherwise, it will fall back to the default behavior. The same applies to `httpResponseFactory()`, `httpStreamFactory()`, `httpUploadedFileFactory()` and `httpUriFactory()` when their relevant classes are configured similarly.
+In this case, this will cause the `httpRequestFactory()` method to return the preferred implementation if it is available, otherwise, it will fall back to the default behavior. The same applies to `httpResponseFactory()`, `httpServerRequestFactory()`, `httpStreamFactory()`, `httpUploadedFileFactory()` and `httpUriFactory()` when their relevant classes are configured similarly.
 
 Note that assigning a preferred implementation will give it priority over the default preference of mocking libraries.
 
@@ -154,7 +163,7 @@ $factory = Discover::httpResponseFactory();
 ResponseFactories::use(null);
 ```
 
-The `httpResponseFactory()` method returns that same instance on every call, with or without `singleton: true`, until you pass `null` to `use()`. `ResponseFactories::using()` returns the instance currently in use, or `null`. The same applies to `RequestFactories`, `StreamFactories`, `UploadedFileFactories` and `UriFactories` with their own discovery methods.
+The `httpResponseFactory()` method returns that same instance on every call, with or without `singleton: true`, until you pass `null` to `use()`. `ResponseFactories::using()` returns the instance currently in use, or `null`. The same applies to `RequestFactories`, `ServerRequestFactories`, `StreamFactories`, `UploadedFileFactories` and `UriFactories` with their own discovery methods.
 
 ---
 
