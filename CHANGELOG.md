@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 -   `RequestFactories` and `StreamFactories` support `art4/requests-psr18-adapter` 1.0.1 to 1.2: the range is `^1.0.1` instead of `^1.3`. Those releases ship the same `Art4\Requests\Psr\HttpClient`. 1.0.0 stays out: it installs next to `psr/http-message` 2, where its stream class cannot be loaded.
+-   `UriFactories` builds the URI factory of [`league/uri`](https://github.com/thephpleague/uri) `^6.4 | ^7.0` (`League\Uri\HttpFactory`, which 6.4.0 added) and of [`phrity/net-uri`](https://github.com/sirn-se/phrity-net-uri) `^1.0 | ^2.0`. Both rank last, after every package that ships the other factories too, so `Discover::httpUriFactory()` returns one of them only where it returned `null` before. The other five registries do not know the two packages.
 
 ## [1.6.0] - 2026-12-12
 

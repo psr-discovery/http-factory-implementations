@@ -32,9 +32,11 @@ The following `psr/http-factory-implementation` implementations are discovered a
 -   [http-interop/http-factory-guzzle](https://github.com/http-interop/http-factory-guzzle) ^1.0
 -   [httpsoft/http-message](https://github.com/httpsoft/http-message) ^1.0.4
 -   [laminas/laminas-diactoros](https://github.com/laminas/laminas-diactoros) ^2.0 | ^3.0
+-   [league/uri](https://github.com/thephpleague/uri) ^6.4 | ^7.0 (URI factories)
 -   [neos/http-factories](https://github.com/neos/http-factories) ^7.0 | ^8.0 | ^9.0 (all but server request factories)
 -   [nimbly/capsule](https://github.com/nimbly/Capsule) ^2.0 | ^3.0
 -   [nyholm/psr7](https://github.com/Nyholm/psr7) ^1.0
+-   [phrity/net-uri](https://github.com/sirn-se/phrity-net-uri) ^1.0 | ^2.0 (URI factories)
 -   [slim/psr7](https://github.com/slimphp/Slim-Psr7) ^1.0
 -   [tuupola/http-factory](https://github.com/tuupola/http-factory) ^1.0.2
 -   [typo3/cms-core](https://github.com/TYPO3-CMS/core) ^11.0 | ^12.0 | ^13.0 | ^14.0 (request factories: ^11.0)

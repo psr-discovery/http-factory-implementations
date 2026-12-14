@@ -138,7 +138,7 @@ dataset('installed implementations', [
     'httpsoft/http-message',
 ]);
 
-it('lists its candidates in priority order', function (string $registry, bool $hasMock, bool $hasRequestsAdapter, bool $buildsNeos): void {
+it('lists its candidates in priority order', function (string $registry, bool $hasMock, bool $hasRequestsAdapter, bool $buildsNeos, bool $hasUriLibraries): void {
     $packages = [
         'guzzlehttp/psr7',
         'nyholm/psr7',
@@ -156,14 +156,15 @@ it('lists its candidates in priority order', function (string $registry, bool $h
         ...$packages,
         ...($hasRequestsAdapter ? ['art4/requests-psr18-adapter'] : []),
         ...($buildsNeos ? ['neos/http-factories'] : []),
+        ...($hasUriLibraries ? ['league/uri', 'phrity/net-uri'] : []),
     ]);
 })->with([
-    'RequestFactories' => [RequestFactories::class, true, true, true],
-    'ResponseFactories' => [ResponseFactories::class, true, false, true],
-    'ServerRequestFactories' => [ServerRequestFactories::class, false, false, false],
-    'StreamFactories' => [StreamFactories::class, true, true, true],
-    'UploadedFileFactories' => [UploadedFileFactories::class, false, false, true],
-    'UriFactories' => [UriFactories::class, false, false, true],
+    'RequestFactories' => [RequestFactories::class, true, true, true, false],
+    'ResponseFactories' => [ResponseFactories::class, true, false, true, false],
+    'ServerRequestFactories' => [ServerRequestFactories::class, false, false, false, false],
+    'StreamFactories' => [StreamFactories::class, true, true, true, false],
+    'UploadedFileFactories' => [UploadedFileFactories::class, false, false, true, false],
+    'UriFactories' => [UriFactories::class, false, false, true, true],
 ]);
 
 it('appends the candidates that need configuration in allCandidates()', function (string $registry, array $listed): void {
@@ -272,6 +273,35 @@ it('offers art4/requests-psr18-adapter from 1.0.1, which keeps out the psr/http-
         ->and(Semver::satisfies('1.0.0', $version))->toBeFalse()
         ->and(Semver::satisfies('2.0.0', $version))->toBeFalse();
 })->with([RequestFactories::class, StreamFactories::class]);
+
+it('discovers and builds a URI library in the URI registry', function (string $package): void {
+    $candidate = UriFactories::candidates()->get($package);
+
+    expect($candidate)->toBeInstanceOf(CandidateEntity::class);
+
+    $built = $candidate->build();
+    UriFactories::prefer($package);
+
+    expect($built)->toBeInstanceOf(UriFactoryInterface::class)
+        ->and(Discover::httpUriFactory())->toBeInstanceOf($built::class)
+        ->and((string) $built->createUri('https://example.com/path?q=1'))->toBe('https://example.com/path?q=1');
+})->with(['league/uri', 'phrity/net-uri']);
+
+it('offers a URI library in the URI registry only', function (string $registry, string $package): void {
+    expect($registry::allCandidates()->has($package))->toBeFalse();
+})->with([RequestFactories::class, ResponseFactories::class, ServerRequestFactories::class, StreamFactories::class, UploadedFileFactories::class])->with(['league/uri', 'phrity/net-uri']);
+
+it('ranks the URI libraries after every package that ships the other factories too', function (): void {
+    expect(\array_slice(array_keys(UriFactories::candidates()->all()), -2))->toBe(['league/uri', 'phrity/net-uri']);
+});
+
+it('offers league/uri from 6.4, the first release with a PSR-17 factory', function (): void {
+    $version = UriFactories::candidates()->get('league/uri')?->getVersion() ?? '';
+
+    expect(Semver::satisfies('6.4.0', $version))->toBeTrue()
+        ->and(Semver::satisfies('7.10.1', $version))->toBeTrue()
+        ->and(Semver::satisfies('6.3.0', $version))->toBeFalse();
+});
 
 it('offers the TYPO3 request factory only where it needs no constructor argument', function (): void {
     $version = RequestFactories::candidates()->get('typo3/cms-core')?->getVersion() ?? '';

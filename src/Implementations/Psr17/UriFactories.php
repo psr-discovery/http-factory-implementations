@@ -116,6 +116,18 @@ final class UriFactories extends Implementation implements UriFactoriesContract
             builder: static fn (string $class = '\Neos\Http\Factories\UriFactory'): object => new $class(),
         ));
 
+        self::$candidates->add(CandidateEntity::create(
+            package: 'league/uri',
+            version: '^6.4 | ^7.0',
+            builder: static fn (string $class = '\League\Uri\HttpFactory'): object => new $class(),
+        ));
+
+        self::$candidates->add(CandidateEntity::create(
+            package: 'phrity/net-uri',
+            version: '^1.0 | ^2.0',
+            builder: static fn (string $class = '\Phrity\Net\UriFactory'): object => new $class(),
+        ));
+
         return self::$candidates;
     }
 
