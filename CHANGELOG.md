@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+-   `RequestFactories` and `StreamFactories` support `art4/requests-psr18-adapter` 1.0.1 to 1.2: the range is `^1.0.1` instead of `^1.3`. Those releases ship the same `Art4\Requests\Psr\HttpClient`. 1.0.0 stays out: it installs next to `psr/http-message` 2, where its stream class cannot be loaded.
+
 ## [1.6.0] - 2026-12-12
 
 ### Added

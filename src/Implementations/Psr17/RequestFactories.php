@@ -118,7 +118,7 @@ final class RequestFactories extends Implementation implements RequestFactoriesC
 
         self::$candidates->add(CandidateEntity::create(
             package: 'art4/requests-psr18-adapter',
-            version: '^1.3',
+            version: '^1.0.1',
             builder: static fn (string $class = '\Art4\Requests\Psr\HttpClient'): object => new $class(),
         ));
 

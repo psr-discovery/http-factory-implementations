@@ -264,6 +264,15 @@ it('creates streams from files and resources with the art4/requests-psr18-adapte
         ->and($factory->createStreamFromResource(fopen(__FILE__, 'rb'))->read(5))->toBe('<?php');
 });
 
+it('offers art4/requests-psr18-adapter from 1.0.1, which keeps out the psr/http-message 2 it cannot load', function (string $registry): void {
+    $version = $registry::candidates()->get('art4/requests-psr18-adapter')?->getVersion() ?? '';
+
+    expect(Semver::satisfies('1.0.1', $version))->toBeTrue()
+        ->and(Semver::satisfies('1.5.0', $version))->toBeTrue()
+        ->and(Semver::satisfies('1.0.0', $version))->toBeFalse()
+        ->and(Semver::satisfies('2.0.0', $version))->toBeFalse();
+})->with([RequestFactories::class, StreamFactories::class]);
+
 it('offers the TYPO3 request factory only where it needs no constructor argument', function (): void {
     $version = RequestFactories::candidates()->get('typo3/cms-core')?->getVersion() ?? '';
 

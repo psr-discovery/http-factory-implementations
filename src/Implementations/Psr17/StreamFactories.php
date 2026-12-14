@@ -119,7 +119,7 @@ final class StreamFactories extends Implementation implements StreamFactoriesCon
 
         self::$candidates->add(CandidateEntity::create(
             package: 'art4/requests-psr18-adapter',
-            version: '^1.3',
+            version: '^1.0.1',
             builder: static fn (StreamFactoryInterface $factory = new \Art4\Requests\Psr\HttpClient()): object => new ResourceStreamFactory($factory),
         ));
 
